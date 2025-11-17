@@ -17,7 +17,10 @@ Functions include:
 """
 
 import numpy as np
+<<<<<<< HEAD
 from scipy.stats import dirichlet_multinomial, dirichlet, multinomial
+=======
+>>>>>>> 8950a95 (Major+Minor Revisions)
 from model.phase import Phase
 
 ##############################################
@@ -56,6 +59,7 @@ def calculate_overlap(output_A, output_B, sparsity):
 # General math functions
 ##############################################
 
+<<<<<<< HEAD
 def partition_n_into_k(n, k, alpha=None):
     """
     Partition n into k categories according to a Dirichlet-multinomial distribution.
@@ -72,6 +76,40 @@ def partition_n_into_k(n, k, alpha=None):
     # Step 2: Use these proportions to allocate the total count n among the categories
     sample = multinomial.rvs(n, proportions)
     print(sample)
+=======
+def partition_n_into_k(n, k, alpha=None, rng=None):
+    """
+    Partition n into k categories according to a Dirichlet–multinomial distribution,
+    using NumPy (no SciPy dependency).
+
+    Parameters
+    ----------
+    n : int
+        Total count to distribute.
+    k : int
+        Number of categories.
+    alpha : array-like or None
+        Dirichlet concentration parameters (length k). If None, uses 20 for each dim.
+        Larger alpha => lower variance around the mean proportions.
+    rng : np.random.Generator or None
+        Optional NumPy Generator for reproducibility. If None, uses default RNG.
+    """
+    if alpha is None:
+        alpha = 20 * np.ones(k, dtype=float)
+    else:
+        alpha = np.asarray(alpha, dtype=float)
+        assert alpha.shape == (k,)
+
+    if rng is None:
+        rng = np.random.default_rng()
+
+    # Step 1: sample proportions from the Dirichlet
+    proportions = rng.dirichlet(alpha)  # shape (k,)
+
+    # Step 2: allocate n using a multinomial draw
+    sample = rng.multinomial(n, proportions)  # shape (k,)
+    # print(sample)  # keep or remove as you prefer
+>>>>>>> 8950a95 (Major+Minor Revisions)
     return sample
 
 
@@ -163,11 +201,20 @@ def gen_simple_pattern(num_units, num_hcs, units_per_hc, index_per_hc):
 # Model training/updating/simulation functions
 ##############################################
 
+<<<<<<< HEAD
 def online_learning(model, num_steps=1800, context_lifetime=100, lower_US_bound=0.35, upper_US_bound=0.70):
+=======
+def online_learning(model, num_steps=1800, context_lifetime=100, lower_US_bound=0.4, upper_US_bound=0.90):
+>>>>>>> 8950a95 (Major+Minor Revisions)
     if hasattr(model, "AMY_P"):
         bacon_transition_phase(model, Phase.PERCEPTION)
     else:
         amy_transition_phase(model, Phase.PERCEPTION)
+<<<<<<< HEAD
+=======
+        model.BA_P.feedback_connections['BA_N'].tau_fb_fast = float(1000)
+        model.BA_I.feedback_connections['BA_N'].tau_fb_fast = float(1000)
+>>>>>>> 8950a95 (Major+Minor Revisions)
 
     online_learning_len = num_steps
     contexts_seen = 0
@@ -186,6 +233,11 @@ def online_learning(model, num_steps=1800, context_lifetime=100, lower_US_bound=
             for i in range(165):
                 model.update()
             amy_transition_phase(model, Phase.PERCEPTION)
+<<<<<<< HEAD
+=======
+            model.BA_P.feedback_connections['BA_N'].tau_fb_fast = float(1000)
+            model.BA_I.feedback_connections['BA_N'].tau_fb_fast = float(1000)
+>>>>>>> 8950a95 (Major+Minor Revisions)
 
     for net in [model.EC_IN, model.HIP, model.EC_OUT, model.CTX, model.AMY_C, model.AMY_U]:
         net.current_step = 0
@@ -210,9 +262,15 @@ def homeostasis_allee_effect(strengths, growth_rate, carrying_capacity, extincti
     dx_dt = np.clip(dx_dt, min_update, max_update)
 
     # print min and max of x, as well as of dx_dt
+<<<<<<< HEAD
     if verbose:
         print("min x: ", np.min(x), "max x: ", np.max(x))
         print("min dx_dt: ", np.min(dx_dt), "max dx_dt: ", np.max(dx_dt))
+=======
+    """if verbose:
+        print("min x: ", np.min(x), "max x: ", np.max(x))
+        print("min dx_dt: ", np.min(dx_dt), "max dx_dt: ", np.max(dx_dt))"""
+>>>>>>> 8950a95 (Major+Minor Revisions)
 
     return dx_dt
 
@@ -237,4 +295,60 @@ def amy_transition_phase(model, phase):
         else:
             network = getattr(model, net_name)
             for param, value in net_params.items():
+<<<<<<< HEAD
                 setattr(network, param, value)
+=======
+                setattr(network, param, value)
+
+
+def make_context_random_hcs(model,
+                            cntx_A: dict,
+                            overlap: float,
+                            *,
+                            rng: np.random.Generator | None = None) -> dict:
+    """
+    Create a context with ~'overlap' similarity to A by changing a RANDOM subset
+    of hypercolumns (HCs). If ensure_exact=True, changed HCs are guaranteed to pick
+    a different active unit than in A, yielding (up to rounding) the exact overlap.
+
+    Similarity is defined at the HC level (one-hot per HC): fraction of HCs whose
+    active unit index matches A.
+    """
+    if rng is None:
+        rng = np.random.default_rng()
+
+    num_hc  = model.SENSORY_CORTEX.num_hcs
+    uph     = model.SENSORY_CORTEX.units_per_hc
+    target_diff_frac = 1.0 - float(overlap)
+    hcs_to_change = int(round(num_hc * target_diff_frac))
+
+    # Early-out / bounds
+    hcs_to_change = max(0, min(num_hc, hcs_to_change))
+
+    # Copy baseline
+    cntx_new = cntx_A.copy()
+
+    if hcs_to_change == 0:
+        return cntx_new
+    if hcs_to_change == num_hc:
+        # We can just re-draw all HCs randomly
+        cntx_diff = gen_random_simple_pattern(num_hc * uph, num_hc)
+        for j in range(num_hc):
+            base = j * uph
+            for i in range(uph):
+                cntx_new[base + i] = cntx_diff[base + i]
+        return cntx_new
+
+    # Randomly choose which HCs to change
+    hc_idx = rng.choice(num_hc, size=hcs_to_change, replace=False)
+
+    # Simple variant: draw random pattern for changed HCs (may occasionally match A)
+    cntx_diff = gen_random_simple_pattern(hcs_to_change * uph, hcs_to_change)
+    for j, hc in enumerate(hc_idx):
+        base_cnt = j * uph
+        base_out = hc * uph
+        for i in range(uph):
+            cntx_new[base_out + i] = cntx_diff[base_cnt + i]
+
+    return cntx_new
+>>>>>>> 8950a95 (Major+Minor Revisions)
