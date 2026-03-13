@@ -1,0 +1,4 @@
+Trauma responses:
+0.425557483188341
+Control responses:
+0.7109495026250039

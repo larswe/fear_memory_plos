@@ -38,41 +38,18 @@ inf = 999999999999999 # A very large number, used as a learning time constant fo
 
 class AmygdalaEngrams:
 
-<<<<<<< HEAD
-    def __init__(self, background_activity=0.025, dt=10):
-=======
     def __init__(self, background_activity=0.025, **kwargs):
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         # Default parameter values, used to make the model switch between phases.
         self.default_parameters = {
             Phase.PERCEPTION: {
                 'EC_IN': {'firing_threshold': 0.75},
                 'HIP': {'tau_L': 350, 'g_L': 0, 'tau_A': inf, 'g_A': 0.0},
-<<<<<<< HEAD
-                'EC_OUT': {'firing_threshold': 2.75},
-                'CTX': {'tau_L': 32000, 'g_L': 0},
-                'AMY_C': {'center': 8.0, 'slope': 0.3},
-                'BA_N': {'tau_L_slow': 40000, 'tau_L_fast': 1000, 'tau_L': 40000, 'g_L': 0.0},
-                'BA_P': {'firing_threshold': 3.05},
-                'BA_I': {'firing_threshold': 4.35},
-                'FB': {
-                    'EC_OUT': {
-                        'HIP': {'fb_gain': 0.0, 'tau_fb': 600},
-                    },
-                    'HIP': {},
-                    'CTX': {
-                        'HIP': {'fb_gain': 0.0, 'tau_fb': 200},
-                    },
-                    'BA_N': {
-                        'HIP': {'fb_gain': 1.0, 'tau_fb_fast': 200, 'tau_fb_slow': 40000, 'tau_fb': 40000},
-                        'CTX': {'fb_gain': 0.0, 'fb_gain_base': 0.0, 'tau_fb': inf, 'tau_fb_fast': 1000, 'tau_fb_slow': inf}
-=======
                 'EC_OUT': {'firing_threshold': 0.75},
                 'CTX': {'tau_L': 36000, 'g_L': 0},
                 'AMY_C': {'center': 8.0, 'slope': 0.3},
-                'BA_N': {'tau_L_slow': inf, 'tau_L_fast': 400, 'tau_L': inf, 'g_L': 0.0},
-                'BA_P': {'firing_threshold': 3.15},
+                'BA_N': {'tau_L_slow': 72000, 'tau_L_fast': 400, 'tau_L': 72000, 'g_L': 0.0},
+                'BA_P': {'firing_threshold': 3.05},
                 'BA_I': {'firing_threshold': 4.50},
                 'FB': {
                     'EC_OUT': {
@@ -83,19 +60,14 @@ class AmygdalaEngrams:
                         'HIP': {'fb_gain': 0.0, 'tau_fb': 100},
                     },
                     'BA_N': {
-                        'HIP': {'fb_gain': 0.0, 'tau_fb_fast': 50, 'tau_fb_slow': 1000, 'tau_fb': 1000},
+                        'HIP': {'fb_gain': 0.0, 'tau_fb_fast': 150, 'tau_fb_slow': 10000, 'tau_fb': 10000},
                         'CTX': {'fb_gain': 0.0, 'fb_gain_base': 0.0, 'tau_fb': 30000, 'tau_fb_fast': 10000, 'tau_fb_slow': 30000}
->>>>>>> 8950a95 (Major+Minor Revisions)
                     },
                     'BA_P': {
                         'BA_N': {'fb_gain': 1.0, 'tau_fb_fast': 1000, 'tau_fb_slow': inf, 'tau_fb': inf}
                     },
                     'BA_I': {
-<<<<<<< HEAD
-                        'BA_N': {'fb_gain': 1.0, 'tau_fb_fast': 2500, 'tau_fb_slow': inf, 'tau_fb': inf}
-=======
                         'BA_N': {'fb_gain': 1.0, 'tau_fb_fast': 2000, 'tau_fb_slow': inf, 'tau_fb': inf}
->>>>>>> 8950a95 (Major+Minor Revisions)
                     }
                 }
             },
@@ -103,19 +75,11 @@ class AmygdalaEngrams:
                 'EC_IN': {'firing_threshold': 0.75},
                 'HIP': {'tau_L': inf, 'g_L': 1.0, 'tau_A': 1200, 'g_A': -0.85},
                 'EC_OUT': {'firing_threshold': 2.75},
-<<<<<<< HEAD
-                'CTX': {'tau_L': 26000, 'g_L': 0},
-                'AMY_C': {'center': 8.0, 'slope': 0.3},
-                'BA_N': {'tau_L_slow': inf, 'tau_L_fast': inf, 'tau_L': inf, 'g_L': 0.0},
-                'BA_P': {'firing_threshold': 3.05},
-                'BA_I': {'firing_threshold': 4.35},
-=======
                 'CTX': {'tau_L': 18000, 'g_L': 0},
                 'AMY_C': {'center': 8.0, 'slope': 0.3},
                 'BA_N': {'tau_L_slow': inf, 'tau_L_fast': inf, 'tau_L': inf, 'g_L': 0.00},
                 'BA_P': {'firing_threshold': 3.05},
                 'BA_I': {'firing_threshold': 4.50},
->>>>>>> 8950a95 (Major+Minor Revisions)
                 'FB': {
                     'EC_OUT': {
                         'HIP': {'fb_gain': 1.0, 'tau_fb': inf},
@@ -126,13 +90,8 @@ class AmygdalaEngrams:
                     },
                     'BA_N': {
                         'HIP': {'fb_gain': 1.0, 'tau_fb_fast': inf, 'tau_fb_slow': inf, 'tau_fb': inf},
-<<<<<<< HEAD
-                        'CTX': {'fb_gain': 0.0, 'fb_gain_base': 0.0, 'tau_fb': 30000, 'tau_fb_fast': 1000, 'tau_fb_slow': 30000}
-                    },
-=======
                         'CTX': {'fb_gain': 0.0, 'fb_gain_base': 0.0, 'tau_fb': 20000, 'tau_fb_fast': 20000, 'tau_fb_slow': 20000}
                 },
->>>>>>> 8950a95 (Major+Minor Revisions)
                     'BA_P': {
                         'BA_N': {'fb_gain': 1.0, 'tau_fb_fast': inf, 'tau_fb_slow': inf, 'tau_fb': inf}
                     },
@@ -149,11 +108,7 @@ class AmygdalaEngrams:
                 'AMY_C': {'center': 8.0, 'slope': 0.3},
                 'BA_N': {'tau_L_slow': inf, 'tau_L_fast': inf, 'tau_L': inf, 'g_L': 0.05},
                 'BA_P': {'firing_threshold': 3.05},
-<<<<<<< HEAD
-                'BA_I': {'firing_threshold': 4.35},
-=======
                 'BA_I': {'firing_threshold': 4.50},
->>>>>>> 8950a95 (Major+Minor Revisions)
                 'FB': {
                     'EC_OUT': {
                         'HIP': {'fb_gain': 1.0, 'tau_fb': inf},
@@ -177,10 +132,6 @@ class AmygdalaEngrams:
         }
 
         self.lambda_0 = background_activity
-<<<<<<< HEAD
-        self.dt = dt
-=======
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         self.phase = Phase.PERCEPTION
 
@@ -190,37 +141,19 @@ class AmygdalaEngrams:
         self.I_cell_recruitability_phase = None
 
         self.validity_score = 0.0 # Whether EC_IN pattern matches EC_OUT pattern
-        self.B_amy = 0.5 # Threshold above which HIP determines AMY activity
+        self.B_amy = 0.55 # Threshold above which HIP determines AMY activity
 
-<<<<<<< HEAD
-        self.maintenance_rate = 0.005
-
-        # AMY parameters for within-session extinction
-        self.tau_within = 250 # Time constant for within-session extinction
-        self.Lambda_AMY_U_default = 0.3
-        self.Lambda_AMY_U = self.Lambda_AMY_U_default # Range (0, 1)
-
-        self.A_thresh = 0.9 # Threshold at which "extreme stress effect" is activated (SEFL)
-        self.T_ext_P_min = 0.10
-        self.T_ext_P_default = 0.20
-        self.T_ext_P_recovery = 1/20000.0
-        self.T_ext_P = self.T_ext_P_default
-        self.P_rec_norm_default = 2.0
-        self.P_rec_norm_min = 1.75
-        self.P_rec_norm_recovery = 1/8000.0
-=======
         self.maintenance_rate = 0.01
 
         self.A_thresh = 0.9 # Threshold at which "extreme stress effect" is activated (SEFL)
         self.T_ext_P_min = 0.05
         self.T_ext_P_default = 0.175
-        self.T_ext_P_recovery = 1/30000.0
+        self.T_ext_P_recovery = 1/6000.0
         self.T_ext_P = self.T_ext_P_default
         self.recruitment_level_P = 0.45 # "Target strength" of BAN-P synapses for the homeostasis rule
         self.P_rec_norm_default = 2.0
         self.P_rec_norm_min = 1.75
         self.P_rec_norm_recovery = 1/12000.0
->>>>>>> 8950a95 (Major+Minor Revisions)
         self.P_rec_norm = self.P_rec_norm_default
 
         self.SENSORY_CORTEX = BCPNNOptimized(self, 50, 10, 0.1, None, None, None, None, None)
@@ -235,11 +168,7 @@ class AmygdalaEngrams:
         self.AMY_C = ThresholdCell(self, center=6.0, slope=0.05)
         self.AMY_U = ThresholdCell(self, center=0.5, slope=10.0)
         self.AMY_A = ThresholdCell(self, center=0.5, slope=10.0)
-<<<<<<< HEAD
-        self.AMY_A.output = self.Lambda_AMY_U_default
-=======
         self.AMY_A.output = 0.3
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         # ONLY FOR LOGGING PURPOSES
         self.BA_P_PRE_US = BinaryModule(self, 250, 4.0)
@@ -249,22 +178,17 @@ class AmygdalaEngrams:
         self.CTX.feedback_connections['HIP'] = FeedbackConnection(self.HIP, self.CTX, 10000, 1.0)
         self.BA_N.feedback_connections['CTX'] = FeedbackConnection(self.CTX, self.BA_N, 100000, 0.0)
         self.BA_N.feedback_connections['HIP'] = FeedbackConnection(self.HIP, self.BA_N, 100000, 1.0)
-<<<<<<< HEAD
-        self.BA_P.feedback_connections['BA_N'] = FeedbackConnection(self.BA_N, self.BA_P, 100000, 1.0, bespoke_lambda_0=0.025)
-        self.BA_I.feedback_connections['BA_N'] = FeedbackConnection(self.BA_N, self.BA_I, 100000, 1.0, bespoke_lambda_0=0.025)
-=======
         self.BA_P.feedback_connections['BA_N'] = FeedbackConnection(self.BA_N, self.BA_P, 100000, 1.0)
         self.BA_I.feedback_connections['BA_N'] = FeedbackConnection(self.BA_N, self.BA_I, 100000, 1.0)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         # FF projection from sensory cortex to EC in is 1-to-1.
         # EC performs recoding from a "softmax" representation to a binary representation.
         assert(self.EC_IN.N == self.SENSORY_CORTEX.N)
-        self.sensory_cortex_ff_to_ecin = np.eye(self.EC_IN.N) # TODO - Randomly permute this matrix
+        self.sensory_cortex_ff_to_ecin = np.eye(self.EC_IN.N) # NOTE - Could randomly permute this matrix
 
         # FF projection from sensory cortex to CTX is 1-to-1.
         assert(self.CTX.N == self.SENSORY_CORTEX.N)
-        self.sensory_cortex_ff_to_ctx = 8 * np.eye(self.CTX.N) # TODO - Randomly permute this matrix
+        self.sensory_cortex_ff_to_ctx = 8 * np.eye(self.CTX.N) # NOTE - Could randomly permute this matrix
 
         # self.sensory_cortex_ff_to_ba = np.random.uniform(0, 3, size=(self.BA_N.N, self.SENSORY_CORTEX.N))
         # Select BA_N.N random indices out of range(SENSORY_CORTEX.N) -- set those to 1, the rest to 0
@@ -388,20 +312,12 @@ class AmygdalaEngrams:
             self.P_cell_recruitability_phase[starting_mask == 0] = np.random.uniform(-np.pi, 0, size=self.BA_P.N - np.sum(starting_mask))
         else:
             accelerator = np.array([1 if self.fear_activation[i] > 0.5 else 0.0 for i in range(self.BA_P.N)])
-<<<<<<< HEAD
-            self.P_cell_recruitability_phase += ((np.pi / 50.0) * accelerator)
-=======
             self.P_cell_recruitability_phase += ((np.pi / 100.0) * accelerator)
->>>>>>> 8950a95 (Major+Minor Revisions)
             self.P_cell_recruitability_phase[self.P_cell_recruitability_phase > np.pi] -= 2 * np.pi
             random_push = np.array([0 if self.fear_activation[i] > 0.5 else 4 for i in range(self.BA_P.N)])
             random_push_resetter = np.random.choice([0, 1], size=self.BA_P.N, p=[15/16, 1/16])
             random_push = random_push * random_push_resetter
-<<<<<<< HEAD
-            self.P_cell_recruitability_phase += ((np.pi / 50.0) * random_push)
-=======
             self.P_cell_recruitability_phase += ((np.pi / 100.0) * random_push)
->>>>>>> 8950a95 (Major+Minor Revisions)
             self.P_cell_recruitability_phase[self.P_cell_recruitability_phase > np.pi] -= 2 * np.pi
         self.fear_activation = (1 + np.sin(self.P_cell_recruitability_phase)) / self.P_rec_norm
         # Add some noise to the activation
@@ -417,31 +333,18 @@ class AmygdalaEngrams:
         else:
             A = 1/2
             accelerator = np.array([A if self.safety_activation[i] > 0.5 else 0.0 for i in range(self.BA_I.N)])
-<<<<<<< HEAD
-            self.I_cell_recruitability_phase += ((np.pi / 100.0) * accelerator)
-=======
             self.I_cell_recruitability_phase += ((np.pi / 200.0) * accelerator)
->>>>>>> 8950a95 (Major+Minor Revisions)
             self.I_cell_recruitability_phase[self.I_cell_recruitability_phase > np.pi] -= 2 * np.pi
             random_push = np.array([0 if self.safety_activation[i] > 0.5 else 4 * A for i in range(self.BA_I.N)])
             random_push_resetter = np.random.choice([0, 1], size=self.BA_I.N, p=[15/16, 1/16])
             random_push = random_push * random_push_resetter
-<<<<<<< HEAD
-            self.I_cell_recruitability_phase += ((np.pi / 100.0) * random_push)
-=======
             self.I_cell_recruitability_phase += ((np.pi / 200.0) * random_push)
->>>>>>> 8950a95 (Major+Minor Revisions)
             self.I_cell_recruitability_phase[self.I_cell_recruitability_phase > np.pi] -= 2 * np.pi
         self.safety_activation = (1 + np.sin(self.I_cell_recruitability_phase)) / 2.0
         # Add some noise to the activation
         random_noise = np.random.normal(0, 0.2, size=self.BA_I.N)
-<<<<<<< HEAD
-        self.safety_activation = np.minimum(self.safety_activation + random_noise, self.safety_activation + 0.8)
-        self.safety_activation = np.maximum(self.safety_activation, 0)
-=======
         # self.safety_activation = np.minimum(self.safety_activation + random_noise, self.safety_activation + 0.8)
         self.safety_activation = np.maximum(self.safety_activation + random_noise, 0)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         """
         NOTE: This mechanism is fair enough. E.g. US omission shouldn't immediately abolish the fear 
@@ -482,12 +385,8 @@ class AmygdalaEngrams:
         self.BA_I.update_outputs()
 
         # print mean P and I activity
-<<<<<<< HEAD
-        #if self.phase == Phase.PERCEPTION:
-=======
         
         #if self.phase == Phase.RECALL:
->>>>>>> 8950a95 (Major+Minor Revisions)
         #    print("----- Before US delivery -----")
         #    print("P activity: ", np.mean(self.BA_P.output))
         #    print("I activity: ", np.mean(self.BA_I.output))
@@ -511,11 +410,7 @@ class AmygdalaEngrams:
         # Prepare amygdala learning
         #if self.phase == Phase.PERCEPTION:
         #    print("Prediction error: ", prediction_error)
-<<<<<<< HEAD
-        if prediction_error > 0.3 or prediction_error < -0.3:
-=======
         if prediction_error > 0.2 or prediction_error < -0.2:
->>>>>>> 8950a95 (Major+Minor Revisions)
             self.BA_N.tau_L = self.BA_N.tau_L_fast
             self.BA_N.feedback_connections['HIP'].tau_fb = self.BA_N.feedback_connections['HIP'].tau_fb_fast
             self.BA_N.feedback_connections['CTX'].tau_fb = self.BA_N.feedback_connections['CTX'].tau_fb_fast
@@ -526,11 +421,8 @@ class AmygdalaEngrams:
         if prediction_error < -0.05: # US was stronger than predicted
             self.BA_P.feedback_connections['BA_N'].tau_fb = self.BA_P.feedback_connections['BA_N'].tau_fb_fast / -prediction_error if self.phase == Phase.PERCEPTION else self.BA_P.feedback_connections['BA_N'].tau_fb_fast
             self.BA_I.feedback_connections['BA_N'].tau_fb = self.BA_I.feedback_connections['BA_N'].tau_fb_slow 
-<<<<<<< HEAD
-=======
             # if self.phase == Phase.PERCEPTION:
             #     print("BA_P tau_fb", self.BA_P.feedback_connections['BA_N'].tau_fb, "fb fast:", self.BA_P.feedback_connections['BA_N'].tau_fb_fast)
->>>>>>> 8950a95 (Major+Minor Revisions)
         elif prediction_error > 0.05: # US was weaker than predicted
             self.BA_P.feedback_connections['BA_N'].tau_fb = self.BA_P.feedback_connections['BA_N'].tau_fb_slow
             self.BA_I.feedback_connections['BA_N'].tau_fb = self.BA_I.feedback_connections['BA_N'].tau_fb_fast / prediction_error if self.phase == Phase.PERCEPTION else self.BA_I.feedback_connections['BA_N'].tau_fb_fast
@@ -547,15 +439,12 @@ class AmygdalaEngrams:
             self.BA_P.supports += self.fear_activation * (self.u_ff_to_p * self.AMY_U.output + self.c_ff_to_p * self.AMY_C.output)
             self.BA_P.update_outputs()
 
-<<<<<<< HEAD
-=======
         #print("----- After US delivery -----")
         #print("P activity: ", np.mean(self.BA_P.output))
         #print("I activity: ", np.mean(self.BA_I.output))
         #print("P support: ", np.mean(self.BA_P.supports), "max: ", np.max(self.BA_P.supports))
         #print("I support: ", np.mean(self.BA_I.supports), "max: ", np.max(self.BA_I.supports))
 
->>>>>>> 8950a95 (Major+Minor Revisions)
         for net in [self.SENSORY_CORTEX, self.EC_IN, self.HIP, self.EC_OUT, self.CTX, self.BA_N, self.BA_P, self.BA_I, self.AMY_C, self.AMY_U, self.BA_P_PRE_US, self.BA_I_PRE_US]:
             net.update_feedback()
             net.log_activity()
@@ -571,11 +460,7 @@ class AmygdalaEngrams:
         # Recovery from SEFL effects
         if self.T_ext_P < self.T_ext_P_default:
             self.T_ext_P += self.T_ext_P_recovery
-<<<<<<< HEAD
-            print("T_ext_P after recovery step: ", self.T_ext_P)
-=======
             # print("T_ext_P after recovery step: ", self.T_ext_P)
->>>>>>> 8950a95 (Major+Minor Revisions)
         if self.T_ext_P > self.T_ext_P_default:
             self.T_ext_P = self.T_ext_P_default
         if self.P_rec_norm < self.P_rec_norm_default:
@@ -585,11 +470,7 @@ class AmygdalaEngrams:
         
         if self.phase == Phase.SLEEP:
             
-<<<<<<< HEAD
-            recruitment_level_P = 0.45
-=======
             recruitment_level_P = self.recruitment_level_P
->>>>>>> 8950a95 (Major+Minor Revisions)
             extinction_threshold_P = self.T_ext_P
 
             ba_active_mask = np.array([self.BA_N.output[i] > 0.5 for i in range(self.BA_N.N)])
@@ -598,24 +479,16 @@ class AmygdalaEngrams:
             ba_p_W_active = ba_p_W[ba_active_mask, :] # shape (#active N, #P)
             # Update feedback Weights from active BA_N to P cells
             dx_dt = homeostasis_allee_effect(ba_p_W_active, self.maintenance_rate, recruitment_level_P, extinction_threshold_P, verbose=True if self.BA_N.current_step % 100 == 0 else False)
-<<<<<<< HEAD
-=======
             #print("dx_dt mean: ", np.mean(dx_dt), " max: ", np.max(dx_dt), " min: ", np.min(dx_dt))
             #print("Fraction of synapses increasing: ", np.sum(dx_dt > 0) / dx_dt.size)
             #print("Fraction of synapses decreasing: ", np.sum(dx_dt < 0) / dx_dt.size)
->>>>>>> 8950a95 (Major+Minor Revisions)
             self.BA_P.feedback_connections['BA_N'].W[ba_active_mask, :] += dx_dt
             self.BA_P.feedback_connections['BA_N'].W[self.BA_P.feedback_connections['BA_N'].W < 0] = 0
             self.BA_P.feedback_connections['BA_N'].adjust_Lambda_conn()
 
             # Do the same for I-cells
-<<<<<<< HEAD
-            recruitment_level_I = 2.0
-            extinction_threshold_I = 1.5
-=======
             recruitment_level_I = 0.9
             extinction_threshold_I = 0.4
->>>>>>> 8950a95 (Major+Minor Revisions)
 
             ba_i_feedback = self.BA_I.feedback_connections['BA_N']
             ba_i_W = ba_i_feedback.W # shape (#N, #I)
@@ -629,32 +502,12 @@ class AmygdalaEngrams:
     def update_validity_score(self):
         ec_in_pattern = np.array([self.EC_IN.output[i] for i in range(len(self.EC_IN.output))])
         ec_out_pattern = np.array([self.EC_OUT.output[i] for i in range(len(self.EC_OUT.output))])
-<<<<<<< HEAD
-=======
         # print support of EC_out
         # print(np.array(self.EC_OUT.supports)[:10])
->>>>>>> 8950a95 (Major+Minor Revisions)
         recall = np.sum(np.logical_and(ec_out_pattern, ec_in_pattern)) / np.sum(ec_in_pattern) if np.sum(ec_in_pattern) > 0 else 0
         precision = np.sum(np.logical_and(ec_out_pattern, ec_in_pattern)) / np.sum(ec_out_pattern) if np.sum(ec_out_pattern) > 0 else 0
         f1 = 2 * (precision * recall) / (precision + recall) if precision + recall > 0 else 0
         self.validity_score = f1
 
-<<<<<<< HEAD
-    def assess_env_change(self):
-        """
-        Assess whether the environment has changed on the current time step.
-        This can be done by comparing the current sensory input to the past EC_in pattern
-        and thus has to happen immediately after the sensory input is updated and before
-        it is passed on to EC.
-        """
-        sensory_pattern = np.array([self.SENSORY_CORTEX.output[i] for i in range(len(self.SENSORY_CORTEX.output))])
-        ec_in_pattern = np.array([self.EC_IN.output[i] for i in range(len(self.EC_IN.output))])
-        recall = np.sum(np.logical_and(ec_in_pattern, sensory_pattern)) / np.sum(sensory_pattern) if np.sum(sensory_pattern) > 0 else 0
-        precision = np.sum(np.logical_and(ec_in_pattern, sensory_pattern)) / np.sum(ec_in_pattern) if np.sum(ec_in_pattern) > 0 else 0
-        f1 = 2 * (precision * recall) / (precision + recall) if precision + recall > 0 else 0
-        return f1
-
-=======
->>>>>>> 8950a95 (Major+Minor Revisions)
     def update_acute_AMY_bias(self):
         self.AMY_A.output = self.AMY_A.output + 0.4 * (self.AMY_U.output - self.AMY_A.output) if self.AMY_U.output > self.AMY_A.output else self.AMY_A.output - 0.05 * (self.AMY_A.output - self.AMY_U.output)

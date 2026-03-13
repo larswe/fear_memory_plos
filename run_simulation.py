@@ -12,10 +12,7 @@ import matplotlib.pyplot as plt
 from utils.util import *
 import copy
 import seaborn as sns
-<<<<<<< HEAD
-=======
 import pandas as pd
->>>>>>> 8950a95 (Major+Minor Revisions)
 
 
 def amy_show_fear_acquisition():
@@ -26,11 +23,7 @@ def amy_show_fear_acquisition():
     for run in range(num_runs):
         print("Run", run)
         model = AmygdalaEngrams()
-<<<<<<< HEAD
-        online_learning(model, 1000)
-=======
         online_learning(model, 2000)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
         for i in range(num_trials):
@@ -66,26 +59,18 @@ def amy_show_fear_generalization():
     # Then do the same but with extinction in context A.
     # Then plot the BA_P and BA_I activities over time, for each similarity context and context A.
     similarities = [0.0, 0.2, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.925, 0.95, 0.975]
-<<<<<<< HEAD
-    num_runs = 1
-
-    num_accustom_trials = 0
-    num_acquisition_trials = 20
-    num_extinction_trials = 350
-=======
     num_runs = 10
 
     num_accustom_trials = 0
     num_acquisition_trials = 20
     num_extinction_trials = 50
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_test_trials = 1
     num_trials = num_acquisition_trials + num_extinction_trials
 
     # Initialize accumulators for responses
-    total_amy_P_responses = {i: np.zeros(num_acquisition_trials + num_extinction_trials + num_test_trials) for i in similarities + [1.0]}
-    total_amy_I_responses = {i: np.zeros(num_acquisition_trials + num_extinction_trials + num_test_trials) for i in similarities + [1.0]}
-    total_amy_C_responses = {i: np.zeros(num_acquisition_trials + num_extinction_trials + num_test_trials) for i in similarities + [1.0]}
+    run_amy_P_responses = {sim: [] for sim in similarities + [1.0]}
+    run_amy_I_responses = {sim: [] for sim in similarities + [1.0]}
+    run_amy_C_responses = {sim: [] for sim in similarities + [1.0]}
 
     for run in range(num_runs):
         model = AmygdalaEngrams()
@@ -110,11 +95,7 @@ def amy_show_fear_generalization():
         for i in range(num_acquisition_trials):
             # Train the model on acquisition in context A
             amy_transition_phase(model, Phase.PERCEPTION)
-<<<<<<< HEAD
-            model.update(cntx_A, 1.0)
-=======
             model.update(cntx_A, 0.9)
->>>>>>> 8950a95 (Major+Minor Revisions)
             # Transition to Recall mode
             amy_transition_phase(model, Phase.RECALL)
             # Test the model on each similarity context
@@ -165,22 +146,49 @@ def amy_show_fear_generalization():
             
         # Accumulate the responses
         for sim in similarities + [1.0]:
-            total_amy_P_responses[sim] += np.array(amy_P_responses[sim])
-            total_amy_I_responses[sim] += np.array(amy_I_responses[sim])
-            total_amy_C_responses[sim] += np.array(amy_C_responses[sim])
+            run_amy_P_responses[sim].append(np.array(amy_P_responses[sim]))
+            run_amy_I_responses[sim].append(np.array(amy_I_responses[sim]))
+            run_amy_C_responses[sim].append(np.array(amy_C_responses[sim]))
 
-    # Compute the average responses
-    avg_amy_P_responses = {sim: total_amy_P_responses[sim] / num_runs for sim in similarities + [1.0]}
-    avg_amy_I_responses = {sim: total_amy_I_responses[sim] / num_runs for sim in similarities + [1.0]}
-    avg_amy_C_responses = {sim: total_amy_C_responses[sim] / num_runs for sim in similarities + [1.0]}
+    # Compute average responses over runs
+    avg_amy_P_responses = {}
+    avg_amy_I_responses = {}
+    avg_amy_C_responses = {}
+    sd_amy_P_responses = {}
+    sd_amy_I_responses = {}
+    sd_amy_C_responses = {}
+
+    for sim in similarities + [1.0]:
+        P = np.vstack(run_amy_P_responses[sim])
+        I = np.vstack(run_amy_I_responses[sim])
+        C = np.vstack(run_amy_C_responses[sim])
+        avg_amy_P_responses[sim] = np.mean(P, axis=0)
+        avg_amy_I_responses[sim] = np.mean(I, axis=0)
+        avg_amy_C_responses[sim] = np.mean(C, axis=0)
+        sd_amy_P_responses[sim] = np.std(P, axis=0, ddof=1)
+        sd_amy_I_responses[sim] = np.std(I, axis=0, ddof=1)
+        sd_amy_C_responses[sim] = np.std(C, axis=0, ddof=1)
 
     # Plotting the average responses
     fig, axs = plt.subplots(3)
     fig.suptitle('AMY activity over time')
     for sim in similarities + [1.0]:
+        x = np.arange(len(avg_amy_P_responses[sim]))
         axs[0].plot(avg_amy_P_responses[sim], label=f"Similarity={sim}")
         axs[1].plot(avg_amy_I_responses[sim], label=f"Similarity={sim}")
         axs[2].plot(avg_amy_C_responses[sim], label=f"Similarity={sim}")
+        axs[0].fill_between(x,
+                            avg_amy_P_responses[sim] - sd_amy_P_responses[sim],
+                            avg_amy_P_responses[sim] + sd_amy_P_responses[sim],
+                            alpha=0.2)
+        axs[1].fill_between(x,
+                            avg_amy_I_responses[sim] - sd_amy_I_responses[sim],
+                            avg_amy_I_responses[sim] + sd_amy_I_responses[sim],
+                            alpha=0.2)
+        axs[2].fill_between(x,
+                            avg_amy_C_responses[sim] - sd_amy_C_responses[sim],
+                            avg_amy_C_responses[sim] + sd_amy_C_responses[sim],
+                            alpha=0.2)
     axs[0].set(xlabel='Trial', ylabel='AMY_P activity')
     axs[1].set(xlabel='Trial', ylabel='AMY_I activity')
     axs[2].set(xlabel='Trial', ylabel='AMY_C activity')
@@ -197,24 +205,29 @@ def amy_show_fear_generalization():
     fig, axs = plt.subplots(3, figsize=(18, 9), sharex=True)
 
     # Plot data with lines and markers
-    for i, (ax, title, responses, ylim, yticks, yticklabels) in enumerate(
+    for i, (ax, title, responses, errors, ylim, yticks, yticklabels) in enumerate(
         zip(
             axs,
-<<<<<<< HEAD
-            ["P-cells", "I-cells", "CeM output"],
-=======
             ["P-cells", "I-cells", "CeA output"],
->>>>>>> 8950a95 (Major+Minor Revisions)
             [avg_amy_P_responses, avg_amy_I_responses, avg_amy_C_responses],
+            [sd_amy_P_responses, sd_amy_I_responses, sd_amy_C_responses],
             [(0.0, 0.1), (0.0, 0.1), (0.0, 1.0)],
             [[0.0, 0.02, 0.04, 0.06, 0.08], [0.0, 0.02, 0.04, 0.06, 0.08], [0.0, 0.5, 1.0]],
             [[0, 2, 4, 6, 8], [0, 2, 4, 6, 8], [0, 0.5, 1]],
         )
     ):
         sims = list(similarities) + [1.0]
-        activities = [responses[sim][-1] for sim in sims]
-        ax.plot(sims, activities, 'k-')  # Black line for connection
-        ax.plot(sims, activities, 'ro')  # Red dots
+        activities = np.array([responses[sim][-1] for sim in sims])
+        errs = np.array([errors[sim][-1] for sim in sims])
+        ax.plot(sims, activities, 'k-')      # black mean line
+        ax.plot(sims, activities, 'ro')      # red dots
+        ax.fill_between(
+            sims,
+            activities - errs,
+            activities + errs,
+            color='red',
+            alpha=0.2
+        )
         ax.set_title(title, fontsize=22)
         ax.set_ylabel("% active" if i < 2 else "Activity", fontsize=22)
         ax.set_ylim(ylim)
@@ -240,13 +253,8 @@ def amy_show_fear_generalization():
 
 
 def amy_show_fear_extinction_AA():
-<<<<<<< HEAD
-    num_acquisition_trials = 40
-    num_extinction_trials = 100
-=======
     num_acquisition_trials = 20
     num_extinction_trials = 50
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_trials = num_acquisition_trials + num_extinction_trials
     num_runs = 10
     amy_responses = np.zeros((num_runs, num_trials))
@@ -256,11 +264,7 @@ def amy_show_fear_extinction_AA():
     for run in range(num_runs):
         print("Run", run)
         model = AmygdalaEngrams()
-<<<<<<< HEAD
-        online_learning(model, 1000)
-=======
         online_learning(model, 2000)
->>>>>>> 8950a95 (Major+Minor Revisions)
         amy_transition_phase(model, Phase.PERCEPTION)
 
         cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
@@ -305,19 +309,11 @@ def amy_show_fear_extinction_AA():
     axes[2].fill_between(x=np.arange(num_trials), y1=amy_responses_mean - amy_responses_std, y2=amy_responses_mean + amy_responses_std, alpha=0.25, label="Standard deviation")
     axes[2].set_title("Fear response", fontsize=22)
     axes[2].set_xlabel("Trial", fontsize=22)
-<<<<<<< HEAD
-    axes[2].set_ylabel("CeM activity", fontsize=22)
-    axes[2].set_ylim(-0.01, 1.01)
-    axes[2].axvline(x=num_acquisition_trials, color='grey', linestyle='--', alpha=0.5)
-    axes[2].set_xticks([0, 50, 100, 150])
-    axes[2].set_xticklabels([0, 50, 100, 150], fontsize=18)
-=======
     axes[2].set_ylabel("CeA activity", fontsize=22)
     axes[2].set_ylim(-0.01, 1.01)
     axes[2].axvline(x=num_acquisition_trials, color='grey', linestyle='--', alpha=0.5)
     axes[2].set_xticks([0, 20, 40, 60])
     axes[2].set_xticklabels([0, 20, 40, 60], fontsize=18)
->>>>>>> 8950a95 (Major+Minor Revisions)
     axes[2].set_yticks([0, 0.5, 1])
     axes[2].set_yticklabels([0, 0.5, 1], fontsize=18)
     # axes[0].legend(loc='lower right')
@@ -326,11 +322,7 @@ def amy_show_fear_extinction_AA():
     axes[0].set_title("P-cell activity", fontsize=22)
     axes[0].set_xlabel("")
     axes[0].set_ylabel(r"% cells active", fontsize=22)
-<<<<<<< HEAD
-    axes[0].set_ylim(-0.01, 0.071)
-=======
     axes[0].set_ylim(-0.01, 0.091)
->>>>>>> 8950a95 (Major+Minor Revisions)
     axes[0].axvline(x=num_acquisition_trials, color='grey', linestyle='--', alpha=0.5)
     axes[0].set_xticks([])
     axes[0].set_xticklabels([])
@@ -343,11 +335,7 @@ def amy_show_fear_extinction_AA():
     axes[1].set_title("I-cell activity", fontsize=22)
     axes[1].set_xlabel("")
     axes[1].set_ylabel(r"% cells active", fontsize=22)
-<<<<<<< HEAD
-    axes[1].set_ylim(-0.01, 0.071)
-=======
     axes[1].set_ylim(-0.01, 0.091)
->>>>>>> 8950a95 (Major+Minor Revisions)
     axes[1].axvline(x=num_acquisition_trials, color='grey', linestyle='--', alpha=0.5)
     axes[1].set_xticks([])
     axes[1].set_xticklabels([])
@@ -360,28 +348,13 @@ def amy_show_fear_extinction_AA():
 
 def amy_show_fear_extinction_AB():
     model = AmygdalaEngrams()
-<<<<<<< HEAD
-    online_learning(model, 100)
-=======
     online_learning(model, 2000)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
     cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
 
     B_overlap = 0.7
-<<<<<<< HEAD
-    B_diff = 1 - B_overlap
-    hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-    units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-    cntx_B = cntx_A.copy()
-    cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    for i in range(units_to_change):
-        cntx_B[model.SENSORY_CORTEX.N - units_to_change + i] = cntx_B_diff[i]
-    cntx_B_vec = np.array([cntx_B[i] for i in cntx_B.keys()])
-=======
     cntx_B = make_context_random_hcs(model, cntx_A, B_overlap)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     num_accustom_trials = 4
     num_acquisition_trials = 20
@@ -458,11 +431,7 @@ def amy_show_fear_extinction_AB():
     plt.show()
 
 def amy_show_fear_renewal_ABA():
-<<<<<<< HEAD
-    num_runs = 10
-=======
     num_runs = 20
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_acquisition_trials = 20
     num_extinction_trials =  100
     num_renewal_trials = 100
@@ -479,18 +448,7 @@ def amy_show_fear_renewal_ABA():
         cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
 
         B_overlap = 0.8
-<<<<<<< HEAD
-        B_diff = 1 - B_overlap
-        hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-        units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-        cntx_B = cntx_A.copy()
-        cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-        for i in range(units_to_change):
-            cntx_B[model.SENSORY_CORTEX.N - units_to_change + i] = cntx_B_diff[i]
-        cntx_B_vec = np.array([cntx_B[i] for i in cntx_B.keys()])
-=======
         cntx_B = make_context_random_hcs(model, cntx_A, B_overlap)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         amy_responses = np.zeros(num_trials)
 
@@ -507,12 +465,6 @@ def amy_show_fear_renewal_ABA():
             if i == 0:
                 cntx_A_pattern_ba = model.BA_N.log[model.BA_N.current_step-1]
                 cntx_A_pattern_ba_vec = np.array([cntx_A_pattern_ba[i] for i in cntx_A_pattern_ba.keys()])
-<<<<<<< HEAD
-        amy_transition_phase(model, Phase.SLEEP)
-        for i in range(sleep_len):
-            model.update()
-=======
->>>>>>> 8950a95 (Major+Minor Revisions)
         for i in range(num_extinction_trials):
             amy_transition_phase(model, Phase.PERCEPTION)
             model.update(cntx_B, 0.0)
@@ -533,12 +485,6 @@ def amy_show_fear_renewal_ABA():
 
             amy_responses[num_acquisition_trials + i] = pattern_converged_to_amy
             print("AMY converged activity:", pattern_converged_to_amy)
-<<<<<<< HEAD
-        amy_transition_phase(model, Phase.SLEEP)
-        for i in range(sleep_len):
-            model.update()
-=======
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         for i in range(num_renewal_trials):
 
@@ -641,18 +587,11 @@ def amy_show_fear_renewal_ABA():
     plt.yticks(fontsize=18)
     # Create some space at the bottom of the figure to prevent the xlabel from being cut off
     plt.subplots_adjust(bottom=0.2)
-<<<<<<< HEAD
-    plt.show()
-
-def amy_show_fear_renewal_ABC():
-    num_runs = 5
-=======
     plt.savefig("./amy_fear_renewal_ABA.png")
     plt.show()
 
 def amy_show_fear_renewal_ABC():
     num_runs = 20
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_acquisition_trials = 20
     num_extinction_trials = 100
     num_renewal_trials = 100
@@ -662,28 +601,6 @@ def amy_show_fear_renewal_ABC():
     for run in range(num_runs):
 
         model = AmygdalaEngrams()
-<<<<<<< HEAD
-        online_learning(model, 1000)
-
-        cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-        cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
-
-        B_overlap = 0.8
-        B_diff = 1 - B_overlap
-        hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-        units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-        cntx_B = cntx_A.copy()
-        cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-        for i in range(units_to_change):
-            cntx_B[model.SENSORY_CORTEX.N - units_to_change + i] = cntx_B_diff[i]
-        cntx_B_vec = np.array([cntx_B[i] for i in cntx_B.keys()])
-
-        cntx_C = cntx_A.copy()
-        cntx_C_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-        for i in range(units_to_change):
-            cntx_C[model.SENSORY_CORTEX.N - units_to_change + i] = cntx_C_diff[i]
-        cntx_C_vec = np.array([cntx_C[i] for i in cntx_C.keys()])
-=======
         online_learning(model, 2000)
 
         cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
@@ -691,17 +608,12 @@ def amy_show_fear_renewal_ABC():
         B_overlap = 0.8
         cntx_B = make_context_random_hcs(model, cntx_A, B_overlap)
         cntx_C = make_context_random_hcs(model, cntx_A, B_overlap)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         amy_responses = np.zeros(num_trials)
 
         for i in range(num_acquisition_trials):
             amy_transition_phase(model, Phase.PERCEPTION)
-<<<<<<< HEAD
-            model.update(cntx_A, 1.0)
-=======
             model.update(cntx_A, 0.9)
->>>>>>> 8950a95 (Major+Minor Revisions)
             pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step - 1]
             amy_responses[i] = pattern_converged_to_amy
 
@@ -747,10 +659,7 @@ def amy_show_fear_renewal_ABC():
     plt.xticks(fontsize=18)
     plt.yticks(fontsize=18)
     plt.subplots_adjust(bottom=0.2)
-<<<<<<< HEAD
-=======
     plt.savefig("./amy_fear_renewal_ABC.png")
->>>>>>> 8950a95 (Major+Minor Revisions)
     plt.show()
 
 
@@ -760,50 +669,15 @@ def amy_show_fear_renewal_ABCDA():
     but in different ways. 
     """
     model = AmygdalaEngrams()
-<<<<<<< HEAD
-    online_learning(model, 100)
-=======
     online_learning(model, 2000)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
     cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
 
     B_overlap = 0.8
-<<<<<<< HEAD
-    B_diff = 1 - B_overlap
-    hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-    units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-    cntx_B = cntx_A.copy()
-    cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    # Choose a random selection of hypercolumns to change
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    print("Random hcs:", random_hcs)
-    print("Length context B:", len(cntx_B))
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_B[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_B_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-    cntx_B_vec = np.array([cntx_B[i] for i in cntx_B.keys()])
-    # The same for context C and D
-    cntx_C = cntx_A.copy()
-    cntx_C_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_C[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_C_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-    cntx_C_vec = np.array([cntx_C[i] for i in cntx_C.keys()])
-    cntx_D = cntx_A.copy()
-    cntx_D_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_D[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_D_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-    cntx_D_vec = np.array([cntx_D[i] for i in cntx_D.keys()])
-=======
     cntx_B = make_context_random_hcs(model, cntx_A, B_overlap)
     cntx_C = make_context_random_hcs(model, cntx_A, B_overlap)
     cntx_D = make_context_random_hcs(model, cntx_A, B_overlap)
->>>>>>> 8950a95 (Major+Minor Revisions)
     
     num_acquisition_trials = 10
     num_extinction_trials = 30
@@ -865,275 +739,8 @@ def amy_show_fear_renewal_ABCDA():
     plt.legend()
     plt.show()
 
-<<<<<<< HEAD
-def amy_show_fear_renewal_ABCDA_same_overlap():
-    """
-    Like ABA renewal, but using 3 extinction contexts all overlap with A to the same extent
-    and in the same way.
-    """
-    model = AmygdalaEngrams()
-    online_learning(model, 100)
-
-    cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-    cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
-
-    B_overlap = 0.725
-    B_diff = 1 - B_overlap
-    hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-    units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-    cntx_B = cntx_A.copy()
-    cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    # Choose a random selection of hypercolumns to change
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    print("Random hcs:", random_hcs)
-    print("Length context B:", len(cntx_B))
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_B[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_B_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-    cntx_B_vec = np.array([cntx_B[i] for i in cntx_B.keys()])
-    # The same for context C and D
-    cntx_C = cntx_A.copy()
-    cntx_C_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_C[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_C_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-    cntx_C_vec = np.array([cntx_C[i] for i in cntx_C.keys()])
-    cntx_D = cntx_A.copy()
-    cntx_D_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_D[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_D_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-    cntx_D_vec = np.array([cntx_D[i] for i in cntx_D.keys()])
-    
-    num_accustom_trials = 300
-    num_acquisition_trials = 25
-    num_extinction_trials = 13
-    num_renewal_trials = 15
-    num_trials = num_acquisition_trials + 3 * num_extinction_trials + num_renewal_trials
-    amy_responses = np.zeros(num_trials)
-
-    # Accustom the model to all contexts
-    amy_transition_phase(model, Phase.PERCEPTION)
-    for i in range(num_accustom_trials):
-        # Choose a random context to present to the model
-        random_index = np.random.randint(0, 3)
-        random_us = 0.21
-        if random_index == 0:
-            model.update(cntx_A, random_us)
-        elif random_index == 1:
-            model.update(cntx_B, random_us)
-        elif random_index == 2:
-            model.update(cntx_C, random_us)
-        else:
-            model.update(cntx_D, random_us)
-    # Acquisition in A
-    for i in range(num_acquisition_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_A, 1.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_A)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-        amy_responses[i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-    # Extinction in B
-    for i in range(num_extinction_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_B, 0.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_B)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-        amy_responses[num_acquisition_trials + i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-    # Extinction in C
-    for i in range(num_extinction_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_C, 0.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_C)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-        amy_responses[num_acquisition_trials + num_extinction_trials + i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-    # Extinction in D
-    for i in range(num_extinction_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_D, 0.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_D)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-        amy_responses[num_acquisition_trials + 2 * num_extinction_trials + i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-    # Renewal in A
-    for i in range(num_renewal_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_A, 0.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_A)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-        amy_responses[num_acquisition_trials + 3 * num_extinction_trials + i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-
-    plt.figure(figsize=(10, 5))
-    plt.title("AB(CD)A Renewal: AMY activity over time. Overlap=" + str(B_overlap))
-    plt.plot(amy_responses)
-    # Vertical dotted line at every acquisition trial
-    for i in range(num_acquisition_trials):
-        plt.axvline(x=i, color='grey', linestyle='--', alpha=0.5)
-    # Horizontal bar indicating context over time
-    plt.fill_between(x=np.arange(num_acquisition_trials), y1=-0.01, y2=-0.06, color='skyblue', label='Context A', alpha=0.8)
-    plt.fill_between(x=np.arange(num_acquisition_trials - 1, num_acquisition_trials + num_extinction_trials), y1=-0.01, y2=-0.06, color='lightcoral', label='Context B', alpha=0.8)
-    plt.fill_between(x=np.arange(num_acquisition_trials + num_extinction_trials - 1, num_acquisition_trials + 2 * num_extinction_trials), y1=-0.01, y2=-0.06, color='lightgreen', label='Context C', alpha=0.8)
-    plt.fill_between(x=np.arange(num_acquisition_trials + 2 * num_extinction_trials - 1, num_acquisition_trials + 3 * num_extinction_trials), y1=-0.01, y2=-0.06, color='lightyellow', label='Context D', alpha=0.8)
-    plt.fill_between(x=np.arange(num_acquisition_trials + 3 * num_extinction_trials - 1, num_trials), y1=-0.01, y2=-0.06, color='skyblue', alpha=0.8)
-    plt.ylim(-0.06, 1.01)
-    plt.xlabel("Trial")
-    plt.ylabel("AMY activity")
-    plt.legend()
-    plt.show()
-
-def amy_show_fear_renewal_ABC_BC_sim():
-    """
-    Like normal ABC renwal, but with C being more similar to B than A.
-    """
-    model = AmygdalaEngrams()
-    online_learning(model, 100)
-
-    cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-    cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
-
-    B_overlap = 0.8
-    B_diff = 1 - B_overlap
-    hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-    units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-    cntx_B = cntx_A.copy()
-    cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_B[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_B_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-
-    C_overlap = 0.7
-    C_diff = 1 - C_overlap
-    hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * C_diff)
-    units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-    cntx_C = cntx_B.copy()
-    cntx_C_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_C[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_C_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-
-    # Compute overlap between A and C
-    overlap = 0
-    for i in range(model.SENSORY_CORTEX.N):
-        if cntx_A[i] == 1 and cntx_C[i] == 1:
-            overlap += 1
-    overlap /= model.SENSORY_CORTEX.num_hcs
-
-    num_accustom_trials = 30
-    num_acquisition_trials = 20
-    num_extinction_trials = 25
-    num_renewal_trials = 15
-    num_trials = num_acquisition_trials + num_extinction_trials + num_renewal_trials
-    amy_responses = np.zeros(num_trials)
-
-    for i in range(num_accustom_trials):
-        random_index = np.random.randint(0, 3)
-        random_us = np.random.uniform(0.20, 0.25)
-        if random_index == 0:
-            model.update(cntx_A, random_us)
-        elif random_index == 1:
-            model.update(cntx_B, random_us)
-        else:
-            model.update(cntx_C, random_us)
-    for i in range(num_acquisition_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_A, 1.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_A)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-        amy_responses[i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-        # print active I cells 
-        ba_log = model.BA_I.log[model.BA_I.current_step-1]
-        indices = [i for i in range(len(ba_log)) if ba_log[i] > 0.5]
-        print("Active I cells:", indices)
-        print("Active P cells:", [i for i in range(len(model.BA_P.log[model.BA_P.current_step-1])) if model.BA_P.log[model.BA_P.current_step-1][i] > 0.5])
-    for i in range(num_extinction_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_B, 0.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_B)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-
-        amy_responses[num_acquisition_trials + i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-        print("active I cells:", [i for i in range(len(model.BA_I.log[model.BA_I.current_step-1])) if model.BA_I.log[model.BA_I.current_step-1][i] > 0.5])
-        print("active P cells:", [i for i in range(len(model.BA_P.log[model.BA_P.current_step-1])) if model.BA_P.log[model.BA_P.current_step-1][i] > 0.5])
-    for i in range(num_renewal_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_C, 0.0)
-        amy_transition_phase(model, Phase.RECALL)
-        model.update(cntx_C)
-        steps_before_convergence = 0
-        while steps_before_convergence < 30:
-            model.update()
-            steps_before_convergence += 1
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-
-        amy_responses[num_acquisition_trials + num_extinction_trials + i] = pattern_converged_to_amy
-        print("AMY converged activity:", pattern_converged_to_amy)
-        print("active I cells:", [i for i in range(len(model.BA_I.log[model.BA_I.current_step-1])) if model.BA_I.log[model.BA_I.current_step-1][i] > 0.5])
-        print("active P cells:", [i for i in range(len(model.BA_P.log[model.BA_P.current_step-1])) if model.BA_P.log[model.BA_P.current_step-1][i] > 0.5])
-    plt.figure(figsize=(10, 5))
-    plt.title("ABC Renewal: Overlap A/B & A/C & B/C=" + str(B_overlap) + " & " + str(overlap) + " & " + str(C_overlap))
-    plt.plot(amy_responses)
-    # Vertical dotted line at every acquisition trial
-    for i in range(num_acquisition_trials):
-        plt.axvline(x=i, color='grey', linestyle='--', alpha=0.5)
-    # Horizontal bar indicating context over time
-    plt.fill_between(x=np.arange(num_acquisition_trials), y1=-0.01, y2=-0.06, color='skyblue', label='Context A', alpha=0.8)
-    plt.fill_between(x=np.arange(num_acquisition_trials - 1, num_acquisition_trials + num_extinction_trials), y1=-0.01, y2=-0.06, color='lightcoral', label='Context B', alpha=0.8)
-    plt.fill_between(x=np.arange(num_acquisition_trials + num_extinction_trials - 1, num_trials), y1=-0.01, y2=-0.06, color='lightgreen', label='Context C', alpha=0.8)
-    plt.ylim(-0.06, 1.01)
-    plt.xlabel("Trial")
-    plt.ylabel("AMY activity")
-    plt.legend(loc='lower right')
-    plt.show()
-
-def amy_show_fear_renewal_AAB():
-    num_runs = 5
-=======
 def amy_show_fear_renewal_AAB():
     num_runs = 20
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_acquisition_trials = 20
     num_extinction_trials = 100
     num_renewal_trials = 100
@@ -1149,18 +756,7 @@ def amy_show_fear_renewal_AAB():
         cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
 
         B_overlap = 0.8
-<<<<<<< HEAD
-        B_diff = 1 - B_overlap
-        hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-        units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-        cntx_B = cntx_A.copy()
-        cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-        for i in range(units_to_change):
-            cntx_B[model.SENSORY_CORTEX.N - units_to_change + i] = cntx_B_diff[i]
-        cntx_B_vec = np.array([cntx_B[i] for i in cntx_B.keys()])
-=======
         cntx_B = make_context_random_hcs(model, cntx_A, B_overlap)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         amy_responses = np.zeros(num_trials)
 
@@ -1212,30 +808,19 @@ def amy_show_fear_renewal_AAB():
     plt.xticks(fontsize=18)
     plt.yticks(fontsize=18)
     plt.subplots_adjust(bottom=0.25)
-<<<<<<< HEAD
-=======
     plt.savefig("./amy_fear_renewal_AAB.png")
->>>>>>> 8950a95 (Major+Minor Revisions)
     plt.show()
 
 
 def amy_show_generalization_consolidation():
-<<<<<<< HEAD
-    num_conditioned_trials = 25
-=======
     num_conditioned_trials = 40
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_unconditioned_trials = 25
     num_delay_days = 15
     perceptions_per_day = 3
     delay_context_len = 25
     perception_phase_len = perceptions_per_day * delay_context_len
 
-<<<<<<< HEAD
-    num_runs = 10
-=======
     num_runs = 50
->>>>>>> 8950a95 (Major+Minor Revisions)
     amy_responses_A_dict = {i: np.zeros(1 + num_delay_days) for i in range(num_runs)}
     amy_responses_B_dict = {i: np.zeros(1 + num_delay_days) for i in range(num_runs)}
     amy_responses_C_dict = {i: np.zeros(1 + num_delay_days) for i in range(num_runs)}
@@ -1251,33 +836,10 @@ def amy_show_generalization_consolidation():
         cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
 
         B_overlap = 0.6
-<<<<<<< HEAD
-        B_diff = 1 - B_overlap
-        hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-        units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-        cntx_B = cntx_A.copy()
-        cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-        random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-        for j, hc in enumerate(random_hcs):
-            for i in range(model.SENSORY_CORTEX.units_per_hc):
-                cntx_B[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_B_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-
-        C_overlap = 0.0
-        C_diff = 1 - C_overlap
-        hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * C_diff)
-        units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-        cntx_C = cntx_A.copy()
-        cntx_C_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-        random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-        for j, hc in enumerate(random_hcs):
-            for i in range(model.SENSORY_CORTEX.units_per_hc):
-                cntx_C[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_C_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-=======
         cntx_B = make_context_random_hcs(model, cntx_A, B_overlap)
 
         C_overlap = 0.0
         cntx_C = make_context_random_hcs(model, cntx_A, C_overlap)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         amy_responses_A = np.zeros(1 + num_delay_days)
         amy_responses_B = np.zeros(1 + num_delay_days)
@@ -1337,11 +899,7 @@ def amy_show_generalization_consolidation():
             amy_transition_phase(model, Phase.PERCEPTION)
             for _ in range(3):
                 cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-                us_random = 0.9 * np.random.beta(1.25, 5)
-=======
                 us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
                 print("Random US:", us_random)
                 for _ in range(delay_context_len):
                     model.update(cntx_random, us_random)
@@ -1517,260 +1075,33 @@ def amy_show_generalization_consolidation():
     plt.axhline(y=model.B_amy, color='grey', linestyle='--', alpha=0.5)
 
     plt.xlabel("Day", fontsize=22)
-<<<<<<< HEAD
-    plt.ylabel("CeM activity", fontsize=22)
-    plt.ylim(-0.01, 1.01)
-    plt.legend(fontsize=18)
-    plt.xticks(fontsize=18)
-    plt.yticks(fontsize=18)
-    plt.show()
-
-def amy_within_session_extinction():
-    model = AmygdalaEngrams()
-
-    cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-
-    num_acquisition_trials = 50
-    num_extinction_trials = 150
-    num_days = 2
-    sleep_len = 165
-    num_trials = num_acquisition_trials + num_days * num_extinction_trials
-    amy_responses = np.zeros(num_trials)
-
-    online_learning(model, 200)
-
-    for i in range(num_acquisition_trials):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        model.update(cntx_A, 1.0)
-        pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-        amy_responses[i] = pattern_converged_to_amy
-    for day in range(num_days):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        for i in range(num_extinction_trials):
-            model.update(cntx_A, 0.0)
-            pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-            amy_responses[num_acquisition_trials + day * num_extinction_trials + i] = pattern_converged_to_amy
-        amy_transition_phase(model, Phase.SLEEP)
-        if day < num_days - 1:
-            for i in range(sleep_len):
-                model.update()
-                
-    plt.figure()
-    plt.title("Within-session extinction: AMY activity over time")
-    plt.plot(amy_responses)
-    # Vertical lines denoting day transitions
-    for i in range(num_days):
-        plt.axvline(x=num_acquisition_trials + i * num_extinction_trials, color='grey', linestyle='--', alpha=0.5)
-    plt.xlabel("Trial")
-    plt.ylabel("AMY_C output")
-    plt.ylim(-0.01, 1.01)
-    plt.show()
-
-    import pandas as pd
-    df = pd.DataFrame(model.IL.log)
-    plt.figure()
-    import seaborn as sns
-    sns.heatmap(df)
-    plt.title("Infralimbic cortex activity over time")
-    plt.xlabel("Time step")
-    plt.ylabel("Neuron")
-    plt.show()
-
-    df = pd.DataFrame(model.IL_noise.log)
-    plt.figure()
-    sns.heatmap(df)
-    plt.show()
-
-def amy_show_fear_acquisition_daily_ABC():
-    model = AmygdalaEngrams()
-    online_learning(model, 1000)
-
-    num_days = 10
-    num_acquisition_trials = 100
-    num_extinction_trials = 100
-    num_renewal_trials = 100
-    num_daily_trials = (num_acquisition_trials + num_extinction_trials + num_renewal_trials)
-    num_trials = num_days * num_daily_trials
-    amy_responses = np.zeros(num_trials)
-
-    B_overlap = 0.0
-    B_diff = 1 - B_overlap
-    hcs_to_change_B = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-    units_to_change_B = hcs_to_change_B * model.SENSORY_CORTEX.units_per_hc
-
-    C_overlap = 0.0
-    C_diff = 1 - C_overlap
-    hcs_to_change_C = int(model.SENSORY_CORTEX.num_hcs * C_diff)
-    units_to_change_C = hcs_to_change_C * model.SENSORY_CORTEX.units_per_hc
-
-    
-    for day in range(num_days):
-        amy_transition_phase(model, Phase.PERCEPTION)
-        cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-        cntx_A_vec = np.array([cntx_A[i] for i in cntx_A.keys()])
-        
-        cntx_B = cntx_A.copy()
-        cntx_B_diff = gen_random_simple_pattern(units_to_change_B, hcs_to_change_B)
-        random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change_B, replace=False)
-        for j, hc in enumerate(random_hcs):
-            for i in range(model.SENSORY_CORTEX.units_per_hc):
-                cntx_B[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_B_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-        cntx_C = cntx_A.copy()
-        cntx_C_diff = gen_random_simple_pattern(units_to_change_C, hcs_to_change_C)
-        random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change_C, replace=False)
-        for j, hc in enumerate(random_hcs):
-            for i in range(model.SENSORY_CORTEX.units_per_hc):
-                cntx_C[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_C_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-
-        D = day * num_daily_trials
-        for i in range(num_acquisition_trials):
-            amy_transition_phase(model, Phase.PERCEPTION)
-            model.update(cntx_A, 0.5)
-            pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-            amy_responses[D + i] = pattern_converged_to_amy
-            print("AMY converged activity:", pattern_converged_to_amy)
-        for i in range(num_extinction_trials):
-            amy_transition_phase(model, Phase.PERCEPTION)
-            model.update(cntx_B, 0.5)
-            pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-            amy_responses[D + num_acquisition_trials + i] = pattern_converged_to_amy
-            print("AMY converged activity:", pattern_converged_to_amy)
-        for i in range(num_renewal_trials):
-            amy_transition_phase(model, Phase.PERCEPTION)
-            model.update(cntx_C, 0.5)
-            pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-            amy_responses[D + num_acquisition_trials + num_extinction_trials + i] = pattern_converged_to_amy
-            print("AMY converged activity:", pattern_converged_to_amy)
-
-        if day < num_days - 1:
-            amy_transition_phase(model, Phase.SLEEP)
-            for j in range(165):
-                model.update()
-    plt.figure(figsize=(10, 5))
-    plt.title("Daily fear acquisition in 3 novel contexts. Maintenance rate (r) = " + str(model.maintenance_rate))
-    plt.plot(amy_responses)
-    for d in range(num_days):
-        D = d * num_daily_trials
-        plt.fill_between(x=np.arange(D, D + num_acquisition_trials), y1=-0.01, y2=-0.06, color='skyblue', alpha=0.8)
-        plt.fill_between(x=np.arange(D + num_acquisition_trials - 1, D + num_acquisition_trials + num_extinction_trials), y1=-0.01, y2=-0.06, color='lightcoral', alpha=0.8)
-        plt.fill_between(x=np.arange(D + num_acquisition_trials + num_extinction_trials - 1, D + num_daily_trials), y1=-0.01, y2=-0.06, color='lightgreen', alpha=0.8)
-    plt.ylim(-0.06, 1.01)
-    plt.xlabel("Trial")
-    plt.ylabel("AMY activity")
-    plt.show()
-
-    # Now plot the mean within bins of width num_acquisition_trials
-    bin_width = num_acquisition_trials
-    num_bins = num_trials // bin_width
-    mean_responses = np.zeros(num_bins)
-    for i in range(num_bins):
-        mean_responses[i] = np.mean(amy_responses[i*bin_width:(i+1)*bin_width])
-    plt.figure(figsize=(10, 5))
-    plt.title("Daily fear acquisition in 3 novel contexts.: Mean AMY activity per context. Maintenance rate (r) =" + str(model.maintenance_rate))
-    plt.plot(mean_responses)
-    plt.xlabel("Acquisition Context")
-    plt.ylabel("Mean AMY activity")
-    # Vertical bars at interval 3 * num_acquisition_trials
-    for i in range(0, num_trials, 3 * num_acquisition_trials):
-        plt.axvline(x=i // bin_width, color='grey', linestyle='--', alpha=1.0)
-    # Shaded vertical bars at interval num_acquisition_trials
-    for i in range(0, num_trials, num_acquisition_trials):
-        plt.axvline(x=i // bin_width, color='grey', linestyle='--', alpha=0.5)
-    plt.show()
-
-
-def air_puff():
-    model = AmygdalaEngrams()
-    online_learning(model, 1000)
-
-    num_days = 20
-    num_acquisition_trials = 100
-    num_extinction_trials = 100
-    amy_responses = np.zeros(num_days * (num_acquisition_trials + num_extinction_trials))
-
-    cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-
-    B_overlap = 0.6
-    B_diff = 1 - B_overlap
-    hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-    units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-    cntx_B = cntx_A.copy()
-    cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_B[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_B_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-
-    for day in range(num_days):
-        US_A = 0.66 if day % 2 == 0 else 0.0
-        US_B = 0.66 if day % 2 == 1 else 0.0
-
-        amy_transition_phase(model, Phase.PERCEPTION)
-        for i in range(num_acquisition_trials):
-            model.update(cntx_A, US_A)
-            pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-            amy_responses[day * (num_acquisition_trials + num_extinction_trials) + i] = pattern_converged_to_amy
-        for i in range(num_extinction_trials):
-            model.update(cntx_B, US_B)
-            pattern_converged_to_amy = model.AMY_C.log[model.AMY_C.current_step-1]
-            amy_responses[day * (num_acquisition_trials + num_extinction_trials) + num_acquisition_trials + i] = pattern_converged_to_amy
-
-        if day < num_days - 1:
-            amy_transition_phase(model, Phase.SLEEP)
-            for j in range(165):
-                model.update()
-    plt.figure(figsize=(10, 5))
-    plt.title("Air puff fear conditioning: Overlap A/B=" + str(B_overlap))
-    plt.plot(amy_responses)
-    for d in range(num_days):
-        D = d * (num_acquisition_trials + num_extinction_trials)
-        plt.fill_between(x=np.arange(D, D + num_acquisition_trials), y1=-0.01, y2=-0.06, color='skyblue', alpha=0.8)
-        plt.fill_between(x=np.arange(D + num_acquisition_trials - 1, D + num_acquisition_trials + num_extinction_trials), y1=-0.01, y2=-0.06, color='lightcoral', alpha=0.8)
-    plt.ylim(-0.06, 1.01)
-    plt.xlabel("Trial")
-    plt.ylabel("AMY activity")
-=======
     plt.ylabel("CeA activity", fontsize=22)
     plt.ylim(-0.01, 1.01)
     # plt.legend(fontsize=18, loc=(0.01, 0.525))
     plt.xticks(fontsize=18)
     plt.yticks(fontsize=18)
     plt.savefig("./amy_fear_generalization_consolidation.png")
->>>>>>> 8950a95 (Major+Minor Revisions)
     plt.show()
 
 
 def amy_show_fear_learning():
-    num_days = 21 # 39
+    num_days = 1 # 39  
     perceptions_per_day = 4
     avg_perception_len = 30
     perception_phase_len = perceptions_per_day * avg_perception_len
     sleep_len = 165 # 165
 
-<<<<<<< HEAD
-    num_runs = 10
-=======
-    num_runs = 3
->>>>>>> 8950a95 (Major+Minor Revisions)
+    num_runs = 1
     agg_remembered_pattern_count_ctx = {i: [] for i in range(num_days)}
     agg_remembered_pattern_count_hip = {i: [] for i in range(num_days)}
     agg_remembered_pattern_count_ban = {i: [] for i in range(num_days)}
 
-<<<<<<< HEAD
-=======
     validity_scores = {i: [] for i in range(num_days)}
 
->>>>>>> 8950a95 (Major+Minor Revisions)
     agg_avg_dist_ctx = {i: [] for i in range(num_days)}
     agg_avg_dist_hip = {i: [] for i in range(num_days)}
     agg_avg_dist_ban = {i: [] for i in range(num_days)}
 
-<<<<<<< HEAD
-    for run in range(num_runs):
-
-        model = AmygdalaEngrams()
-        online_learning(model, 1500)
-=======
     agg_avg_validity_score = {i: [] for i in range(num_days)}
 
     import gc
@@ -1779,7 +1110,6 @@ def amy_show_fear_learning():
 
         model = AmygdalaEngrams()
         online_learning(model, 2000)
->>>>>>> 8950a95 (Major+Minor Revisions)
             
         num_training_patterns = perceptions_per_day * num_days
         input_patterns = np.zeros((num_training_patterns, model.SENSORY_CORTEX.N))
@@ -1791,34 +1121,21 @@ def amy_show_fear_learning():
             print("Day", day)
             amy_transition_phase(model, Phase.PERCEPTION)
             daily_patterns = [None for _ in range(perceptions_per_day)]
-<<<<<<< HEAD
-            amy_activities = np.zeros(perceptions_per_day)
-=======
             us_signals = np.zeros(perceptions_per_day)
->>>>>>> 8950a95 (Major+Minor Revisions)
             for i in range(perceptions_per_day):
                 pattern_index = perceptions_per_day*day + i
                 training_pattern = gen_random_simple_pattern(model.CTX.N, model.CTX.num_hcs)
                 training_pattern_vec = np.array([training_pattern[i] for i in training_pattern.keys()])
                 input_patterns[perceptions_per_day*day + i, :] = training_pattern_vec
                 daily_patterns[i] = training_pattern
-<<<<<<< HEAD
-                amy_activity = 0.35
-                amy_activities[i] = amy_activity
-=======
                 amy_activity = 0.5
                 us_signals[i] = amy_activity
->>>>>>> 8950a95 (Major+Minor Revisions)
             # Randomly partition perception phase among the patterns
             parts = partition_n_into_k(perception_phase_len, perceptions_per_day)
             for j in range(len(parts)):
                 for k in range(parts[j]):
                     if k < 4:
-<<<<<<< HEAD
-                        model.update(daily_patterns[j], amy_activities[j])
-=======
                         model.update(daily_patterns[j], us_signals[j])
->>>>>>> 8950a95 (Major+Minor Revisions)
                     else:
                         model.update(daily_patterns[j], 0.0)
                     for l in range(model.HIP.N):
@@ -1882,11 +1199,8 @@ def amy_show_fear_learning():
                     if ban_dist < model.BA_N.recall_detection_threshold:
                         remembered_pattern_count_ban[day_of_pattern] += 1
 
-<<<<<<< HEAD
-=======
                     validity_scores[day_of_pattern].append(model.validity_score)
 
->>>>>>> 8950a95 (Major+Minor Revisions)
                 print("Remembered pattern count CTX:", remembered_pattern_count_ctx)
                 print("Remembered pattern count HIP:", remembered_pattern_count_hip)
                 print("Remembered pattern count BAN:", remembered_pattern_count_ban)
@@ -1897,11 +1211,8 @@ def amy_show_fear_learning():
             agg_remembered_pattern_count_ctx[day].append(remembered_pattern_count_ctx[day])
             agg_remembered_pattern_count_hip[day].append(remembered_pattern_count_hip[day])
             agg_remembered_pattern_count_ban[day].append(remembered_pattern_count_ban[day])
-<<<<<<< HEAD
-=======
             
             agg_avg_validity_score[day].append(np.mean(validity_scores[day]))
->>>>>>> 8950a95 (Major+Minor Revisions)
         for day in range(num_days):
             if distances_ctx[day]:
                 agg_avg_dist_ctx[day].append(np.mean(distances_ctx[day]))
@@ -1911,10 +1222,7 @@ def amy_show_fear_learning():
                 agg_avg_dist_ban[day].append(np.mean(distances_ban[day]))
 
         del model
-<<<<<<< HEAD
-=======
         gc.collect()
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     avg_remembered_pattern_count_ctx = {day: np.mean(counts) for day, counts in agg_remembered_pattern_count_ctx.items()}
     avg_remembered_pattern_count_hip = {day: np.mean(counts) for day, counts in agg_remembered_pattern_count_hip.items()}
@@ -1922,26 +1230,51 @@ def amy_show_fear_learning():
     print("avg_remembered_pattern_count_ctx", avg_remembered_pattern_count_ctx)
     print("avg_remembered_pattern_count_hip", avg_remembered_pattern_count_hip)
     print("avg_remembered_pattern_count_ban", avg_remembered_pattern_count_ban)
+    avg_frac_ctx = {day: avg_remembered_pattern_count_ctx[day] / perceptions_per_day
+                for day in avg_remembered_pattern_count_ctx.keys()}
+    sd_frac_ctx = {day: np.std([c / perceptions_per_day for c in agg_remembered_pattern_count_ctx[day]], ddof=1)
+                for day in avg_remembered_pattern_count_ctx.keys()}
+
+    avg_frac_hip = {day: avg_remembered_pattern_count_hip[day] / perceptions_per_day
+                    for day in avg_remembered_pattern_count_hip.keys()}
+    sd_frac_hip = {day: np.std([c / perceptions_per_day for c in agg_remembered_pattern_count_hip[day]], ddof=1)
+                for day in avg_remembered_pattern_count_hip.keys()}
+
+    avg_frac_ban = {day: avg_remembered_pattern_count_ban[day] / perceptions_per_day
+                    for day in avg_remembered_pattern_count_ban.keys()}
+    sd_frac_ban = {day: np.std([c / perceptions_per_day for c in agg_remembered_pattern_count_ban[day]], ddof=1)
+                for day in avg_remembered_pattern_count_ban.keys()}
+
 
     # Plot remembered pattern fractions by day for CTX, HIP and BAN
     fig, ax = plt.subplots(figsize=(8, 8))
     plt.title("Recall performance by memory age", fontsize=24)
-    plt.plot([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())], [avg_remembered_pattern_count_ctx[i] / perceptions_per_day for i in avg_remembered_pattern_count_ctx.keys()], label="CTX", linewidth=2.5)
-    plt.plot([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())], [avg_remembered_pattern_count_hip[i] / perceptions_per_day for i in avg_remembered_pattern_count_hip.keys()], label="HIP", linewidth=2.5)
-    plt.plot([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())], [avg_remembered_pattern_count_ban[i] / perceptions_per_day for i in avg_remembered_pattern_count_ban.keys()], label="BA(N)", linewidth=2.5)
+    plt.plot([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())], [avg_frac_ctx[i] for i in avg_frac_ctx.keys()], label="CTX", linewidth=2.5)
+    plt.fill_between([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())],
+                     [avg_frac_ctx[i] - sd_frac_ctx[i] for i in avg_frac_ctx.keys()],
+                     [avg_frac_ctx[i] + sd_frac_ctx[i] for i in avg_frac_ctx.keys()],
+                     alpha=0.2)
+    plt.plot([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())], [avg_frac_hip[i] for i in avg_frac_hip.keys()], label="HIP", linewidth=2.5)
+    plt.fill_between([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())],
+                     [avg_frac_hip[i] - sd_frac_hip[i] for i in avg_frac_hip.keys()],
+                     [avg_frac_hip[i] + sd_frac_hip[i] for i in avg_frac_hip.keys()], alpha=0.2)
+    plt.plot([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())], [avg_frac_ban[i] for i in avg_frac_ban.keys()], label="BA(N)", linewidth=2.5, color='green')
+    plt.fill_between([num_days - t for t in list(avg_remembered_pattern_count_ctx.keys())],
+                     [avg_frac_ban[i] - sd_frac_ban[i] for i in avg_frac_ban.keys()],
+                     [avg_frac_ban[i] + sd_frac_ban[i] for i in avg_frac_ban.keys()], alpha=0.2)
     # Draw horizontal line at 0.5
     plt.axhline(y=0.5, color='grey', linestyle='--', alpha=0.5)
     plt.xlabel("Memory age (days)", fontsize=22)
     # xticks at 0, 5, 10, 15, 20
     plt.xticks([0, 5, 10, 15, 20], fontsize=18)
+    # yticks at 0, 0.25, 0.5, 0.75, 1.0 should say 0%, 25%, 50%, 75%, 100%
+    plt.yticks([0, 0.25, 0.5, 0.75, 1.0], ['0%', '25%', '50%', '75%', '100%'], fontsize=18)
     # plt.gca().invert_xaxis()
     plt.ylabel(r'% patterns recalled', fontsize=22)
     plt.ylim(0, 1)
     plt.yticks(fontsize=18)
     plt.xticks(fontsize=18)
     plt.legend(fontsize=22)
-<<<<<<< HEAD
-=======
     plt.savefig("./amy_fear_memory_recall_performance.png", dpi=300)
     plt.show()
 
@@ -1961,7 +1294,6 @@ def amy_show_fear_learning():
     plt.xticks(fontsize=18)
     plt.legend(fontsize=22)
     plt.savefig("./amy_fear_memory_hippocampal_validity_score.png", dpi=300)
->>>>>>> 8950a95 (Major+Minor Revisions)
     plt.show()
 
 def test():
@@ -2027,15 +1359,9 @@ def amy_sefl_protocol():
 
     for run in range(num_runs):
         model = AmygdalaEngrams()
-<<<<<<< HEAD
-        online_learning(model, 1000)
-        control_model = AmygdalaEngrams()
-        online_learning(control_model, 1000)
-=======
         online_learning(model, 2000)
         control_model = AmygdalaEngrams()
         online_learning(control_model, 2000)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
         cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
         cntx_B = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
@@ -2141,27 +1467,17 @@ def amy_sefl_protocol():
 
 def amy_sefl_synapse_sum():
     sleep_len = 165
-<<<<<<< HEAD
     trauma_len = 30
-    moderate_US_len = 4
-=======
-    trauma_len = 100
     moderate_US_len = 3
->>>>>>> 8950a95 (Major+Minor Revisions)
     assert trauma_len > moderate_US_len
     moderate_remainder_len = trauma_len - moderate_US_len
     harmless_len = 30
 
     num_days_before_trauma = 5
-<<<<<<< HEAD
     num_days_after_trauma = 15
-    num_simulations = 10 # Number of runs to average
-=======
-    num_days_after_trauma = 0
-    num_simulations = 30 # Number of runs to average
+    num_simulations = 3 # Number of runs to average
 
     import gc
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     # Initialize arrays to store results for averaging
     all_sum_of_W_model = []
@@ -2175,10 +1491,6 @@ def amy_sefl_synapse_sum():
 
     for sim in range(num_simulations):
         model = AmygdalaEngrams()
-<<<<<<< HEAD
-        # model.A_thresh = 999999999 # NOTE
-=======
->>>>>>> 8950a95 (Major+Minor Revisions)
         online_learning(model, 2000)
         control_model = AmygdalaEngrams()
         online_learning(control_model, 2000)
@@ -2204,6 +1516,10 @@ def amy_sefl_synapse_sum():
         cntx_A = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)  # Trauma context
         cntx_B = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)  # Moderate US context
 
+        amy_transition_phase(model, Phase.PERCEPTION)
+        amy_transition_phase(control_model, Phase.PERCEPTION)
+
+
         # Pre-Trauma Phase
         for day in range(num_days_before_trauma):
             amy_transition_phase(model, Phase.PERCEPTION)
@@ -2212,24 +1528,22 @@ def amy_sefl_synapse_sum():
             # Random contexts
             for _ in range(4):
                 cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-                us_random = 0.9 * np.random.beta(4, 4)
-=======
-                us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+                us_random = 0.9 * np.random.beta(1, 2.5)
                 for _ in range(harmless_len):
                     model.update(cntx_random, us_random)
                     control_model.update(cntx_random, us_random)
 
-            log_results()
+            # log_results()
             amy_transition_phase(model, Phase.SLEEP)
             amy_transition_phase(control_model, Phase.SLEEP)
             for _ in range(sleep_len):
                 model.update()
                 control_model.update()
-            log_results()
+            # log_results()
 
         # Trauma Phase
+        baseline_model =np.sum(model.BA_P.feedback_connections["BA_N"].W) # NOTE - synaptic weight before trauma
+        baseline_control = np.sum(control_model.BA_P.feedback_connections["BA_N"].W)
         amy_transition_phase(model, Phase.PERCEPTION)
         amy_transition_phase(control_model, Phase.PERCEPTION)
         for _ in range(trauma_len):
@@ -2237,11 +1551,7 @@ def amy_sefl_synapse_sum():
             control_model.update(cntx_A, 0.0)
         for _ in range(4):
             cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-            us_random = 0.9 * np.random.beta(2, 4)
-=======
-            us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+            us_random = 0.9 * np.random.beta(1, 2.5)
             for _ in range(harmless_len):
                 model.update(cntx_random, us_random)
                 control_model.update(cntx_random, us_random)
@@ -2260,11 +1570,7 @@ def amy_sefl_synapse_sum():
 
             for _ in range(4):
                 cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-                us_random = 0.9 * np.random.beta(2, 4)
-=======
-                us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+                us_random = 0.9 * np.random.beta(1, 2.5)
                 for _ in range(harmless_len):
                     model.update(cntx_random, us_random)
                     control_model.update(cntx_random, us_random)
@@ -2284,13 +1590,8 @@ def amy_sefl_synapse_sum():
             # collect indices where BAN output is over 0.5
             if i == 1:
                 indices = np.where(model.BA_N.output > 0.5)[0]
-<<<<<<< HEAD
-            model.update(cntx_B, 0.9)
-            control_model.update(cntx_B, 0.9)
-=======
             model.update(cntx_B, 0.6)
             control_model.update(cntx_B, 0.6)
->>>>>>> 8950a95 (Major+Minor Revisions)
             print("Step", i, "model:", model.AMY_C.output, "control:", control_model.AMY_C.output)
         for _ in range(moderate_remainder_len):
             model.update(cntx_B, 0.0)
@@ -2298,11 +1599,7 @@ def amy_sefl_synapse_sum():
             print("model:", model.AMY_C.output, np.mean(model.BA_P_PRE_US.output), np.mean(model.BA_I_PRE_US.output), "control:", control_model.AMY_C.output, np.mean(control_model.BA_P_PRE_US.output), np.mean(control_model.BA_I_PRE_US.output))
         for _ in range(3):
             cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-            us_random = 0.9 * np.random.beta(2, 4)
-=======
-            us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+            us_random = 0.9 * np.random.beta(1, 2.5)
             for _ in range(harmless_len):
                 model.update(cntx_random, us_random)
                 control_model.update(cntx_random, us_random)
@@ -2334,6 +1631,10 @@ def amy_sefl_synapse_sum():
         print("Model", model.AMY_C.log[model.AMY_C.current_step-1], "Control", control_model.AMY_C.log[control_model.AMY_C.current_step-1])
 
         # Collect results from this simulation
+        # NOTE - Subtract synapse sum at the very start of the first Perception phase -- this removes much of the variance from the plot that is due to the weight initialization
+        sum_of_W_model = np.array(sum_of_W_model) - baseline_model
+        sum_of_W_control = np.array(sum_of_W_control) - baseline_control
+
         all_sum_of_W_model.append(sum_of_W_model)
         all_sum_of_W_control.append(sum_of_W_control)
         all_frac_W_greater0_01_model.append(frac_W_greater0_01_model)
@@ -2341,71 +1642,108 @@ def amy_sefl_synapse_sum():
         all_frac_W_greater0_1_model.append(frac_W_greater0_1_model)
         all_frac_W_greater0_1_control.append(frac_W_greater0_1_control)
 
-<<<<<<< HEAD
-=======
         # Clean up
         del model
         del control_model
         gc.collect()
 
->>>>>>> 8950a95 (Major+Minor Revisions)
     # Average results across simulations
     avg_sum_of_W_model = np.mean(all_sum_of_W_model, axis=0)
     avg_sum_of_W_control = np.mean(all_sum_of_W_control, axis=0)
+    sd_sum_of_W_model = np.std(all_sum_of_W_model, axis=0, ddof=1)
+    sd_sum_of_W_control = np.std(all_sum_of_W_control, axis=0, ddof=1)
     avg_frac_W_greater0_01_model = np.mean(all_frac_W_greater0_01_model, axis=0)
     avg_frac_W_greater0_01_control = np.mean(all_frac_W_greater0_01_control, axis=0)
     avg_frac_W_greater0_1_model = np.mean(all_frac_W_greater0_1_model, axis=0)
     avg_frac_W_greater0_1_control = np.mean(all_frac_W_greater0_1_control, axis=0)
 
+    # Prepend a 0 to represent the initial state before any learning
+    num_days = len(avg_sum_of_W_model) // 2  # Assuming two points per day
+    x_ticks = range(0, len(avg_sum_of_W_model) + 1, 2)
+    x_labels = [f"{i}" for i in range(num_days + 1)]
+    avg_sum_of_W_model = np.insert(avg_sum_of_W_model, 0, 0)
+    avg_sum_of_W_control = np.insert(avg_sum_of_W_control, 0, 0)
+    sd_sum_of_W_model = np.insert(sd_sum_of_W_model, 0, 0)
+    sd_sum_of_W_control = np.insert(sd_sum_of_W_control, 0, 0)
+
     # Plot averaged results
     plt.figure(figsize=(11, 11))
-    plt.plot(avg_sum_of_W_model, label="Trauma")
-    plt.plot(avg_sum_of_W_control, label="Control")
-    num_days = len(avg_sum_of_W_model) // 2  # Assuming two points per day
-    x_ticks = range(0, len(avg_sum_of_W_model), 2)
-    x_labels = [f"{i+1}" for i in range(num_days)]
+    x = np.arange(len(avg_sum_of_W_model))
+
+    plt.plot(x, avg_sum_of_W_model, label="Trauma", linewidth=2)
+    plt.fill_between(x,
+                    avg_sum_of_W_model - sd_sum_of_W_model,
+                    avg_sum_of_W_model + sd_sum_of_W_model,
+                    alpha=0.2)
+
+    plt.plot(x, avg_sum_of_W_control, label="Control", linewidth=2)
+    plt.fill_between(x,
+                    avg_sum_of_W_control - sd_sum_of_W_control,
+                    avg_sum_of_W_control + sd_sum_of_W_control,
+                    alpha=0.2)
+    # grey dotted line at 0
+    plt.axhline(0, color='grey', linestyle='--', linewidth=1)
     plt.xticks(ticks=x_ticks, labels=x_labels, fontsize=18)
-    plt.xlabel("Day", fontsize=22)
-    plt.ylabel("Summed strength of BA(N)-BA(P) synapses", fontsize=18)
+    plt.xlabel("No. Days after Traumatic Stress", fontsize=22)
+    plt.ylabel(r"$\Delta$ summed strength of BA(N)$\to$BA(P) synapses", fontsize=18)
     plt.yticks(fontsize=22)
     plt.legend(fontsize=22)
-<<<<<<< HEAD
-=======
     plt.savefig("./amy_sefl_synapse_sum.png", dpi=300)
->>>>>>> 8950a95 (Major+Minor Revisions)
     plt.show()
 
+    """
     wakefulness_model = avg_sum_of_W_model[::2]
     wakefulness_control = avg_sum_of_W_control[::2]
+    sd_wakefulness_model = sd_sum_of_W_model[::2]
+    sd_wakefulness_control = sd_sum_of_W_control[::2]
 
     # Extract sleep entries (indices 1, 3, 5, ...)
     sleep_model = avg_sum_of_W_model[1::2]
     sleep_control = avg_sum_of_W_control[1::2]
+    sd_sleep_model = sd_sum_of_W_model[1::2]
+    sd_sleep_control = sd_sum_of_W_control[1::2]
 
     # Generate plot for wakefulness phases
-    plt.figure(figsize=(11, 7))
-    plt.plot(wakefulness_model, label="Trauma (Wakefulness)", marker='o')
-    plt.plot(wakefulness_control, label="Control (Wakefulness)", marker='o')
+    plt.figure(figsize=(11, 11))
+    plt.plot(wakefulness_model, label="Trauma", marker='o')
+    plt.fill_between(range(len(wakefulness_model)),
+                     wakefulness_model - sd_wakefulness_model,
+                     wakefulness_model + sd_wakefulness_model,
+                     alpha=0.2)
+    plt.plot(wakefulness_control, label="Control", marker='o')
+    plt.fill_between(range(len(wakefulness_control)),
+                    wakefulness_control - sd_wakefulness_control,
+                    wakefulness_control + sd_wakefulness_control,
+                    alpha=0.2)
     plt.xlabel("Day", fontsize=18)
-    plt.ylabel("Synaptic Strength after Wakefulness", fontsize=18)
-    plt.title("Net Synaptic Strength after Wakefulness", fontsize=20)
+    plt.ylabel("Net BA(N)$\to$BA(P) Synaptic Strength", fontsize=18)
     plt.xticks(range(len(wakefulness_model)), [f"{i+1}" for i in range(len(wakefulness_model))], fontsize=14)
     plt.yticks(fontsize=14)
     plt.legend(fontsize=16)
     plt.grid(True)
+    plt.savefig("./wakefulness_phases.png", dpi=300)
     plt.show()
 
     # Generate plot for sleep phases
-    plt.figure(figsize=(11, 7))
-    plt.plot(sleep_model, label="Trauma (Sleep)", marker='o')
-    plt.plot(sleep_control, label="Control (Sleep)", marker='o')
+    plt.figure(figsize=(11, 11))
+    plt.plot(sleep_model, label="Trauma", marker='o')
+    plt.fill_between(range(len(sleep_model)),
+                     sleep_model - sd_sleep_model,
+                     sleep_model + sd_sleep_model,
+                     alpha=0.2)
+    plt.plot(sleep_control, label="Control", marker='o')
+    plt.fill_between(range(len(sleep_control)),
+                    sleep_control - sd_sleep_control,
+                    sleep_control + sd_sleep_control,
+                    alpha=0.2)
     plt.xlabel("Day", fontsize=18)
-    plt.ylabel("Synaptic Strength after Sleep", fontsize=18)
+    plt.ylabel("Net BA(N)$\to$BA(P) Synaptic Strength", fontsize=18)
     plt.title("Net Synaptic Strength after Sleep", fontsize=20)
     plt.xticks(range(len(sleep_model)), [f"{i+1}" for i in range(len(sleep_model))], fontsize=14)
     plt.yticks(fontsize=14)
     plt.legend(fontsize=16)
     plt.grid(True)
+    plt.savefig("./sleep_phases.png", dpi=300)
     plt.show()
 
     # Calculate wakefulness-driven increases
@@ -2452,7 +1790,7 @@ def amy_sefl_synapse_sum():
     plt.legend()
     plt.show()
 
-    """plt.figure(figsize=(9, 9))
+    plt.figure(figsize=(9, 9))
     plt.title("SEFL Protocol: Avg. Fraction of W > 0.1")
     plt.plot(avg_frac_W_greater0_1_model, label="Trauma")
     plt.plot(avg_frac_W_greater0_1_control, label="Control")
@@ -2462,24 +1800,10 @@ def amy_sefl_synapse_sum():
     # Do wilcoxon signed-rank test on CeM responses
     from scipy.stats import wilcoxon
     print("Wilcoxon signed-rank test:")
-    print(wilcoxon(all_cem_responses_model, all_cem_responses_control))"""
+    print(wilcoxon(all_cem_responses_model, all_cem_responses_control))
 
-<<<<<<< HEAD
-    # Plot boxplots and report Wilcoxon signed-rank test
-    plt.figure(figsize=(9, 9))
-    plt.title("SEFL protocol", fontsize=22)
-    sns.violinplot(
-    data=[all_cem_responses_model, all_cem_responses_control], 
-    palette="muted", 
-    scale="width"
-    )
-    plt.xticks([0, 1], ["Trauma", "Control"], fontsize=22)
-    plt.yticks(fontsize=22)
-    plt.ylim(0.0, 1.0)
-    plt.ylabel("CeM activity", fontsize=22)
-    plt.show()
+    """
 
-=======
     # Create a DataFrame with both groups
     df = pd.DataFrame({
         "CeM activity": np.concatenate([all_cem_responses_model, all_cem_responses_control]),
@@ -2509,7 +1833,6 @@ def amy_sefl_synapse_sum():
         for resp in all_cem_responses_control:
             f.write(f"{resp}\n")
 
->>>>>>> 8950a95 (Major+Minor Revisions)
 
 
 def amy_sefl_reverse():
@@ -2520,11 +1843,7 @@ def amy_sefl_reverse():
     moderate_remainder_len = trauma_len - moderate_US_len
     harmless_len = 20
 
-<<<<<<< HEAD
-    num_runs = 10
-=======
     num_runs = 1
->>>>>>> 8950a95 (Major+Minor Revisions)
     agg_amy_responses_trauma = np.zeros(num_runs)
     agg_amy_responses_control = np.zeros(num_runs)
 
@@ -2609,27 +1928,16 @@ def amy_sefl_reverse():
 def amy_sleep_disruption_chronic():
     import gc
     sleep_len = 165
-<<<<<<< HEAD
-    sleep_omitted_fracs = np.array([0.0, 0.25, 0.5, 0.75, 1.0])
-    num_days = 7
-    contexts_per_day = 10
-=======
     sleep_omitted_fracs = np.array([0.0, 0.5, 1.0])
     num_days = 7
     contexts_per_day = 3
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_simulations = 1
     cem_responses = {n: [] for n in sleep_omitted_fracs}
     first_step_cem_responses = {n: [] for n in sleep_omitted_fracs}
     net_weights = {n: [] for n in sleep_omitted_fracs}
     random_cntx_len = 20
-<<<<<<< HEAD
-    cntx_A_len = 5
-    cntx_A_strength = 0.5
-=======
     cntx_A_len = 3
     cntx_A_strength = 0.75
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     for _ in range(num_simulations):
         model = AmygdalaEngrams() # unused except for generating context A
@@ -2640,11 +1948,7 @@ def amy_sleep_disruption_chronic():
         for day in range(num_days):
             us_dict[day] = {}
             for i in range(contexts_per_day):
-<<<<<<< HEAD
-                us_strength = 0.85 * np.random.beta(6,6)
-=======
                 us_strength = 0.85 * np.random.beta(1, 1)
->>>>>>> 8950a95 (Major+Minor Revisions)
                 us_dict[day][i] = us_strength
 
         cntx_dict = {}
@@ -2657,11 +1961,7 @@ def amy_sleep_disruption_chronic():
         for frac in sleep_omitted_fracs:
             num_sleep_steps = int(sleep_len * (1.0 - frac))
             model = AmygdalaEngrams()
-<<<<<<< HEAD
-            online_learning(model, 1000)
-=======
             online_learning(model, 2000)
->>>>>>> 8950a95 (Major+Minor Revisions)
             for day in range(num_days):
                 amy_transition_phase(model, Phase.PERCEPTION)
                 for i in range(contexts_per_day):
@@ -2766,24 +2066,16 @@ def amy_sleep_disruption_chronic():
 def amy_sefl_synapse_sum_reverse():
     sleep_len = 165
     trauma_len = 40
-<<<<<<< HEAD
-    moderate_US_len = 4
-=======
     moderate_US_len = 3
->>>>>>> 8950a95 (Major+Minor Revisions)
     assert trauma_len > moderate_US_len
     moderate_remainder_len = trauma_len - moderate_US_len
     harmless_len = 20
 
-<<<<<<< HEAD
-    num_days_before_trauma = 0
-=======
     import gc
 
     num_days_before_trauma = 5
->>>>>>> 8950a95 (Major+Minor Revisions)
     num_days_after_trauma = 0
-    num_simulations = 30 # Number of runs to average
+    num_simulations = 10 # Number of runs to average
 
     # Initialize arrays to store results for averaging
     all_sum_of_W_model = []
@@ -2833,11 +2125,7 @@ def amy_sefl_synapse_sum_reverse():
             # Random contexts
             for _ in range(3):
                 cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-                us_random = 0.9 * np.random.beta(3, 4)
-=======
-                us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+                us_random = 0.9 * np.random.beta(1, 2.5)
                 for _ in range(harmless_len):
                     model.update(cntx_random, us_random)
                     control_model.update(cntx_random, us_random)
@@ -2854,23 +2142,14 @@ def amy_sefl_synapse_sum_reverse():
         amy_transition_phase(model, Phase.PERCEPTION)
         amy_transition_phase(control_model, Phase.PERCEPTION)
         for _ in range(moderate_US_len):
-<<<<<<< HEAD
-            model.update(cntx_B, 0.9)
-            control_model.update(cntx_B, 0.9)
-=======
             model.update(cntx_B, 0.6)
             control_model.update(cntx_B, 0.6)
->>>>>>> 8950a95 (Major+Minor Revisions)
         for _ in range(moderate_remainder_len):
             model.update(cntx_B, 0.0)
             control_model.update(cntx_B, 0.0)
         for _ in range(2):
             cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-            us_random = 0.9 * np.random.beta(3, 4)
-=======
-            us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+            us_random = 0.9 * np.random.beta(1, 2.5)
             for _ in range(harmless_len):
                 model.update(cntx_random, us_random)
                 control_model.update(cntx_random, us_random)
@@ -2889,11 +2168,7 @@ def amy_sefl_synapse_sum_reverse():
 
             for _ in range(3):
                 cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-                us_random = 0.9 * np.random.beta(3, 4)
-=======
-                us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+                us_random = 0.9 * np.random.beta(1, 2.5)
                 for _ in range(harmless_len):
                     model.update(cntx_random, us_random)
                     control_model.update(cntx_random, us_random)
@@ -2914,11 +2189,7 @@ def amy_sefl_synapse_sum_reverse():
             control_model.update(cntx_A, 0.0)
         for _ in range(3):
             cntx_random = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs)
-<<<<<<< HEAD
-            us_random = 0.9 * np.random.beta(3, 4)
-=======
-            us_random = 0.9 * np.random.beta(1, 4)
->>>>>>> 8950a95 (Major+Minor Revisions)
+            us_random = 0.9 * np.random.beta(1, 2.5)
             for _ in range(harmless_len):
                 model.update(cntx_random, us_random)
                 control_model.update(cntx_random, us_random)
@@ -2950,14 +2221,11 @@ def amy_sefl_synapse_sum_reverse():
         all_frac_W_greater0_1_model.append(frac_W_greater0_1_model)
         all_frac_W_greater0_1_control.append(frac_W_greater0_1_control)
 
-<<<<<<< HEAD
-=======
         # Clean up
         del model
         del control_model
         gc.collect()
 
->>>>>>> 8950a95 (Major+Minor Revisions)
     # Average results across simulations
     avg_sum_of_W_model = np.mean(all_sum_of_W_model, axis=0)
     avg_sum_of_W_control = np.mean(all_sum_of_W_control, axis=0)
@@ -3000,22 +2268,6 @@ def amy_sefl_synapse_sum_reverse():
     #print("Wilcoxon signed-rank test:")
     #print(wilcoxon(all_cem_responses_model, all_cem_responses_control))
 
-<<<<<<< HEAD
-    # Plot boxplots and report Wilcoxon signed-rank test
-    plt.figure(figsize=(9, 9))
-    # plt.title("SEFL protocol - long delay", fontsize=22)
-    plt.title("SEFL protocol -- order reversed", fontsize=22)
-    sns.violinplot(
-    data=[all_cem_responses_model, all_cem_responses_control], 
-    palette="muted", 
-    scale="width"
-    )
-    plt.xticks([0, 1], ["Trauma", "Control"], fontsize=22)
-    plt.yticks(fontsize=22)
-    plt.ylim(0.0, 1.0)
-    plt.ylabel("CeM activity", fontsize=22)
-    plt.show()
-=======
     # Create a DataFrame with both groups
     df = pd.DataFrame({
         "CeM activity": np.concatenate([all_cem_responses_model, all_cem_responses_control]),
@@ -3044,7 +2296,6 @@ def amy_sefl_synapse_sum_reverse():
         f.write("Control CeM responses:\n")
         for response in all_cem_responses_control:
             f.write(f"{response}\n")
->>>>>>> 8950a95 (Major+Minor Revisions)
     
 def amy_show_delayed_extinction():
     num_runs = 10
@@ -3254,7 +2505,7 @@ def amy_show_immediate_extinction():
 
 
 def amy_show_engram_formation():
-    num_runs = 1
+    num_runs = 10
     presentation_lens = [1, 3, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
     hip_syn_strength_sums_acc = {i: [] for i in presentation_lens}
     ctx_syn_strength_sums_acc = {i: [] for i in presentation_lens}
@@ -3311,18 +2562,34 @@ def amy_show_engram_formation():
 
     # Compute the average synaptic strength sums
     avg_hip_syn_strength_sums = {i: np.mean(hip_syn_strength_sums_acc[i]) for i in presentation_lens}
-    print("avg_hip_syn_strength_sums", avg_hip_syn_strength_sums)
+    sd_hip = {i: np.std(hip_syn_strength_sums_acc[i]) for i in presentation_lens}
+    print("avg_hip_syn_strength_sums", avg_hip_syn_strength_sums, sd_hip)
     avg_ctx_syn_strength_sums = {i: np.mean(ctx_syn_strength_sums_acc[i]) for i in presentation_lens}
-    print("avg_ctx_syn_strength_sums", avg_ctx_syn_strength_sums)
+    sd_ctx = {i: np.std(ctx_syn_strength_sums_acc[i]) for i in presentation_lens}
+    print("avg_ctx_syn_strength_sums", avg_ctx_syn_strength_sums, sd_ctx)
     avg_ba_syn_strength_sums = {i: np.mean(ba_syn_strength_sums_acc[i]) for i in presentation_lens}
-    print("avg_ba_syn_strength_sums", avg_ba_syn_strength_sums)
+    sd_ba = {i: np.std(ba_syn_strength_sums_acc[i]) for i in presentation_lens}
+    print("avg_ba_syn_strength_sums", avg_ba_syn_strength_sums, sd_ba)
 
     # Plot average synaptic strength sums
+    x = np.array(presentation_lens)
+    y_hip = np.array([avg_hip_syn_strength_sums[i] for i in presentation_lens])
+    y_ctx = np.array([avg_ctx_syn_strength_sums[i] for i in presentation_lens])
+    y_ba = np.array([avg_ba_syn_strength_sums[i] for i in presentation_lens])
+    error_hip = np.array([sd_hip[i] for i in presentation_lens])
+    error_ctx = np.array([sd_ctx[i] for i in presentation_lens])
+    error_ba = np.array([sd_ba[i] for i in presentation_lens])
+
+     # Plot with error bars
+
     plt.figure(figsize=(8, 8))
     plt.title(f"Engram formation during Perception", fontsize=24)
-    plt.plot(list(avg_hip_syn_strength_sums.keys()), list(avg_hip_syn_strength_sums.values()), label="HIP", linewidth=2.5)
-    plt.plot(list(avg_ctx_syn_strength_sums.keys()), list(avg_ctx_syn_strength_sums.values()), label="CTX", linewidth=2.5)
-    plt.plot(list(avg_ba_syn_strength_sums.keys()), list(avg_ba_syn_strength_sums.values()), label="BA(N)", linewidth=2.5)
+    plt.plot(x, y_ctx, label="CTX", linewidth=2.5)
+    plt.fill_between(x, y_ctx - error_ctx, y_ctx + error_ctx, alpha=0.25)
+    plt.plot(x, y_hip, label="HIP", linewidth=2.5)
+    plt.fill_between(x, y_hip - error_hip, y_hip + error_hip, alpha=0.25)  
+    plt.plot(x, y_ba, label="BA(N)", linewidth=2.5)
+    plt.fill_between(x, y_ba - error_ba, y_ba + error_ba, alpha=0.25)
     # Dotted vertical line at 25
     plt.axvline(x=20, color='grey', linestyle='--', alpha=0.75, linewidth=2.5)
     # Text annotation at 25
@@ -3591,19 +2858,7 @@ def amy_show_p_cell_recruitment():
     print("Correlation between sums of weights and fear recruitability:", pearsonr(sums_of_weights, fear_recruitability))
 
     B_overlap = 0.5
-<<<<<<< HEAD
-    B_diff = 1 - B_overlap
-    hcs_to_change = int(model.SENSORY_CORTEX.num_hcs * B_diff)
-    units_to_change = hcs_to_change * model.SENSORY_CORTEX.units_per_hc
-    cntx_B = cntx_A.copy()
-    cntx_B_diff = gen_random_simple_pattern(units_to_change, hcs_to_change)
-    random_hcs = np.random.choice(model.SENSORY_CORTEX.num_hcs, hcs_to_change, replace=False)
-    for j, hc in enumerate(random_hcs):
-        for i in range(model.SENSORY_CORTEX.units_per_hc):
-            cntx_B[hc * model.SENSORY_CORTEX.units_per_hc + i] = cntx_B_diff[j * model.SENSORY_CORTEX.units_per_hc + i]
-=======
     cntx_B = gen_random_simple_pattern(model.SENSORY_CORTEX.N, model.SENSORY_CORTEX.num_hcs, overlap_with=cntx_A, overlap=B_overlap)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     for i in range(num_trials):
         print("Trial", i)
@@ -3845,20 +3100,7 @@ if __name__ == "__main__":
     # amy_show_fear_renewal_ABC()
     # amy_show_fear_renewal_AAB()
     # Fig 5d) Increases in fear generalization with memory age
-<<<<<<< HEAD
     # amy_show_generalization_consolidation()
-
-    # Fig 6 Effect of sleep homeostasis on P-cell recruitment
-    # amy_show_p_cell_recruitment()
-
-    # Fig 7) Sleep deprivation
-    # amy_sleep_disruption_chronic()
-
-    # Fig 8a, b, d) SEFL protocol
-    # amy_sefl_synapse_sum()
-    # Fig 8c) SEFL reverse protocol
-=======
-    amy_show_generalization_consolidation()
 
     # Fig 7) Effect of sleep homeostasis on P-cell recruitment
     # amy_show_p_cell_recruitment()
@@ -3869,8 +3111,7 @@ if __name__ == "__main__":
     # Fig 9a, c, d) SEFL protocol
     # amy_sefl_synapse_sum()
     # Fig b) SEFL reverse protocol
->>>>>>> 8950a95 (Major+Minor Revisions)
-    # amy_sefl_synapse_sum_reverse()
+    amy_sefl_synapse_sum_reverse()
 
     # Remaining protocols (not corresponding to figures of the main text)
     # amy_show_fear_acquisition()

@@ -17,10 +17,6 @@ Functions include:
 """
 
 import numpy as np
-<<<<<<< HEAD
-from scipy.stats import dirichlet_multinomial, dirichlet, multinomial
-=======
->>>>>>> 8950a95 (Major+Minor Revisions)
 from model.phase import Phase
 
 ##############################################
@@ -59,24 +55,6 @@ def calculate_overlap(output_A, output_B, sparsity):
 # General math functions
 ##############################################
 
-<<<<<<< HEAD
-def partition_n_into_k(n, k, alpha=None):
-    """
-    Partition n into k categories according to a Dirichlet-multinomial distribution.
-    """
-    if alpha is None:
-        # Note: Increasing alpha lowers the variance of the distribution - it becomes tighter around the (uniform, in this case) mean.
-        #       The alpha vector can be interpreted as a pseudo-count of prior observations. The drawn "proportions" correspond to the
-        #       "true" proportions of the categories.
-        alpha = 20 * np.ones(k)
-
-    # Step 1: Sample proportions from the Dirichlet distribution
-    proportions = dirichlet.rvs(alpha)[0]
-    
-    # Step 2: Use these proportions to allocate the total count n among the categories
-    sample = multinomial.rvs(n, proportions)
-    print(sample)
-=======
 def partition_n_into_k(n, k, alpha=None, rng=None):
     """
     Partition n into k categories according to a Dirichlet–multinomial distribution,
@@ -109,7 +87,6 @@ def partition_n_into_k(n, k, alpha=None, rng=None):
     # Step 2: allocate n using a multinomial draw
     sample = rng.multinomial(n, proportions)  # shape (k,)
     # print(sample)  # keep or remove as you prefer
->>>>>>> 8950a95 (Major+Minor Revisions)
     return sample
 
 
@@ -201,20 +178,13 @@ def gen_simple_pattern(num_units, num_hcs, units_per_hc, index_per_hc):
 # Model training/updating/simulation functions
 ##############################################
 
-<<<<<<< HEAD
-def online_learning(model, num_steps=1800, context_lifetime=100, lower_US_bound=0.35, upper_US_bound=0.70):
-=======
 def online_learning(model, num_steps=1800, context_lifetime=100, lower_US_bound=0.4, upper_US_bound=0.90):
->>>>>>> 8950a95 (Major+Minor Revisions)
     if hasattr(model, "AMY_P"):
         bacon_transition_phase(model, Phase.PERCEPTION)
     else:
         amy_transition_phase(model, Phase.PERCEPTION)
-<<<<<<< HEAD
-=======
         model.BA_P.feedback_connections['BA_N'].tau_fb_fast = float(1000)
         model.BA_I.feedback_connections['BA_N'].tau_fb_fast = float(1000)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     online_learning_len = num_steps
     contexts_seen = 0
@@ -228,16 +198,13 @@ def online_learning(model, num_steps=1800, context_lifetime=100, lower_US_bound=
             model.update(rnd_pattern, 0.0)
         contexts_seen += 1
 
-        if contexts_seen % 5 == 0:
+        if contexts_seen % 3 == 0:
             amy_transition_phase(model, Phase.SLEEP)
             for i in range(165):
                 model.update()
             amy_transition_phase(model, Phase.PERCEPTION)
-<<<<<<< HEAD
-=======
             model.BA_P.feedback_connections['BA_N'].tau_fb_fast = float(1000)
             model.BA_I.feedback_connections['BA_N'].tau_fb_fast = float(1000)
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     for net in [model.EC_IN, model.HIP, model.EC_OUT, model.CTX, model.AMY_C, model.AMY_U]:
         net.current_step = 0
@@ -262,15 +229,9 @@ def homeostasis_allee_effect(strengths, growth_rate, carrying_capacity, extincti
     dx_dt = np.clip(dx_dt, min_update, max_update)
 
     # print min and max of x, as well as of dx_dt
-<<<<<<< HEAD
-    if verbose:
-        print("min x: ", np.min(x), "max x: ", np.max(x))
-        print("min dx_dt: ", np.min(dx_dt), "max dx_dt: ", np.max(dx_dt))
-=======
     """if verbose:
         print("min x: ", np.min(x), "max x: ", np.max(x))
         print("min dx_dt: ", np.min(dx_dt), "max dx_dt: ", np.max(dx_dt))"""
->>>>>>> 8950a95 (Major+Minor Revisions)
 
     return dx_dt
 
@@ -295,9 +256,6 @@ def amy_transition_phase(model, phase):
         else:
             network = getattr(model, net_name)
             for param, value in net_params.items():
-<<<<<<< HEAD
-                setattr(network, param, value)
-=======
                 setattr(network, param, value)
 
 
@@ -351,4 +309,3 @@ def make_context_random_hcs(model,
             cntx_new[base_out + i] = cntx_diff[base_cnt + i]
 
     return cntx_new
->>>>>>> 8950a95 (Major+Minor Revisions)
